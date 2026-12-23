@@ -48,6 +48,7 @@ form p,#draft{grid-column:1/-1}form p{margin:0;color:var(--soft);font-size:14px}
 select,input{width:100%;height:48px;margin-top:4px;padding:0 12px;border-radius:8px;border:1px solid #4a4f59;background:var(--card);color:#fff;font-size:16px}
 form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700}#save{background:var(--hit);color:#000}
 #draft div{display:flex;justify-content:space-between;align-items:center;min-height:44px}#draft div{gap:12px;border-bottom:1px solid var(--line)}#draft button{width:auto;flex:none;border:0;min-height:48px}h1,#up,#add{white-space:nowrap}
+#slide{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:6px 16px calc(6px + env(safe-area-inset-bottom));background:#000;border-top:1px solid var(--line)}#slide[hidden]{display:none}#slide input{display:block;max-width:608px;height:44px;margin:0 auto;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;cursor:grab;touch-action:none}#slide input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#2c2c2e}#slide input::-moz-range-track{height:8px;border-radius:4px;background:#2c2c2e}#slide input::-webkit-slider-thumb{-webkit-appearance:none;width:110px;height:28px;margin-top:-10px;border-radius:14px;background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2 2 7l5 5M33 2l5 5-5 5'/%3E%3C/svg%3E") center/40px 14px no-repeat}#slide input::-moz-range-thumb{width:110px;height:28px;border:0;border-radius:14px;background:var(--blue)}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:500px;margin:auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;border-radius:10px;background:#fff;color:#000}#undo[hidden]{display:none}#undo button{min-height:44px;font-weight:700;color:#0b62d0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 @media(max-width:400px){h1{font-size:24px}.acts{gap:10px}#up{padding-left:14px}}
@@ -74,6 +75,7 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 <p>Your photo is read on your phone and never uploaded, so your balance and bet ID stay private.</p>
 <p>Works with NBA player bets that say YES or NO. NFL is new, so double-check those.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
+<div id="slide" hidden><input type="range" min="0" max="1000" value="0" aria-label="Slide to see more stats"></div>
 <div id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
 <script>{
 const $ = i => document.getElementById(i), API = 'https://site.web.api.espn.com/apis/site/v2/sports/';   // site.api.espn.com refuses pages opened as a plain file
@@ -282,8 +284,14 @@ function draw() {
     return [done ? 1 : 0, html] });
   document.querySelectorAll('[data-tab]').forEach(b => { const n = T.filter(t => t[0] === +b.dataset.tab).length; b.textContent = ['Active', 'Settled', 'Game', 'Players'][b.dataset.tab] + (n ? ' ' + n : ''); b.setAttribute('aria-selected', +b.dataset.tab === tab) });
   const next = $('list').cloneNode(false); next.innerHTML = (tab === 2 ? feed() : tab === 3 ? players() : T.filter(t => t[0] === tab).map(t => t[1]).join('')) || `<p class="none">${['No active parlays. Tap Upload photo and pick a screenshot of your bet.', 'Finished parlays show up here.', 'Add a parlay to follow its game here.', 'Add a parlay to see its players here.'][tab]}</p>`;
-  morph($('list'), next);
+  morph($('list'), next); slide();
 }
+// the slider under Players moves every stat list; swiping a list moves the slider
+const boxes = () => [...document.querySelectorAll('.box')].filter(b => b.scrollWidth - b.clientWidth > 1), range = $('slide').firstElementChild;
+function slide(b = boxes()[0]) { $('slide').hidden = !b; $('list').style.paddingBottom = b ? '110px' : ''; if (b) range.value = 1000 * b.scrollLeft / (b.scrollWidth - b.clientWidth) }
+range.oninput = () => boxes().forEach(b => { b.scrollLeft = range.value / 1000 * (b.scrollWidth - b.clientWidth) });
+document.addEventListener('scroll', e => { if (e.target.classList?.contains('box') && !range.matches(':active')) slide(e.target) }, true);
+addEventListener('resize', () => slide());
 async function loop() { try { await refresh() } finally { setTimeout(loop, 10000) } }
 
 async function loadGames() {
