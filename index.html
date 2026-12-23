@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parlay tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e9;--dim:#c9b8a6;--tile:#15100ef2;--hit:#4df08a;--good:#4dd8f0;--mid:#ffc02e;--miss:#ff5a4d;--paint:#d8391f;--big:"Saira Condensed","Bahnschrift Condensed","Arial Narrow",Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.4 Saira,"Segoe UI",system-ui,sans-serif;background:#5b3216 repeating-linear-gradient(90deg,#0000 0 46px,#0000002e 46px 48px,#ffffff0a 48px 94px,#0000002e 94px 96px) fixed}
+header{position:relative;overflow:hidden;background:var(--paint);border-bottom:4px solid #fff;padding:22px 16px 20px}
+header svg{position:absolute;right:-40px;top:-70px;width:300px;height:300px;opacity:.22}
+.in,main,form{max-width:760px;margin-inline:auto}.in{position:relative}
+h1{font:800 46px/1 var(--big);margin:0}header p{margin:6px 0 0;color:#fff;font-size:14px}
+main{padding:0 12px}
+section,form{background:var(--tile);border-radius:18px;padding:16px;margin-block:16px;box-shadow:0 10px 30px #0008;border:2px solid #ffffff1a}
+section.won{border-color:var(--hit);box-shadow:0 0 34px #4df08a66}section.lost{opacity:.72}
+h2{font:800 27px/1.1 var(--big);margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.seg{display:flex;gap:5px;margin:12px 0 8px}.seg i{flex:1;height:9px;border-radius:5px;background:currentColor;opacity:.95}.seg .wait{opacity:.3}
+.state{font:800 20px/1 var(--big)}.state small{font:400 14px/1 Saira,"Segoe UI",sans-serif;margin-left:6px}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:14px 0 12px;border-top:1px dashed #ffffff33;margin-top:10px}
+.who{font:800 23px/1.1 var(--big)}.pick{font-weight:600}.wide{grid-column:1/-1}
+.num{font:800 50px/.9 var(--big);text-align:right;font-variant-numeric:tabular-nums}.num span{font-size:22px;color:var(--dim)}
+.bar{height:14px;border-radius:7px;background:#ffffff1c;overflow:hidden;margin:10px 0 7px}.bar i{display:block;height:100%;border-radius:7px;background:currentColor;box-shadow:0 0 14px currentColor}
+.hit{color:var(--hit)}.good{color:var(--good)}.bad{color:var(--mid)}.miss{color:var(--miss)}.wait{color:var(--dim)}
+small{color:var(--dim);font-size:14px}.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--miss);margin-right:6px;animation:p 1.4s infinite}
+.pop{animation:pop .7s}@keyframes p{50%{opacity:.25}}@keyframes pop{35%{transform:scale(1.45)}}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 12px 40px}@media(min-width:784px){form{margin-inline:auto;width:736px}}
+form h2,form p,#draft{grid-column:1/-1}form p{margin:0;color:var(--dim);font-size:14px}label{font-size:14px;color:var(--dim)}
+select,input,button{width:100%;min-height:46px;font:inherit;border-radius:12px;border:1px solid #ffffff3d;background:#2a1d15;color:var(--ink);padding:8px}
+button{background:var(--paint);border-color:#fff8;color:#fff;font:800 20px/1 var(--big);cursor:pointer}button.x{width:auto;flex:none;padding-inline:12px;background:none;border-color:#ffffff33;color:var(--dim);font:400 14px/1 Saira,"Segoe UI",sans-serif}
+:focus-visible{outline:3px solid #fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><svg viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><circle cx="100" cy="100" r="96"/><path d="M4 100h192M100 4v192M32 32c38 38 38 98 0 136M168 32c-38 38-38 98 0 136"/></svg><div class="in"><h1>Parlay tracker</h1><p id="msg" role="status">Loading live stats...</p></div></header>
+<main id="list"></main>
+<form id="f"><h2>Add a parlay</h2>
+<label>League<select id="lg"><option value="basketball/nba">NBA</option><option value="football/nfl">NFL</option></select></label>
+<label>Game<select id="g"></select></label>
+<label>Player or team<select id="who"></select></label>
+<label>Stat<select id="stat"></select></label>
+<label>Side<select id="side"><option value="O">OVER</option><option value="U">UNDER</option></select></label>
+<label>Line<input id="line" type="number" step="0.5" inputmode="text" required placeholder="19.5"></label>
+<button>Add leg</button><button type="button" id="save">Save parlay</button>
+<div id="draft"></div>
+<p>For a team, the line is the spread (0 means just win) and the side is ignored. "Any touchdown" is OVER 0.5.</p></form>
+<script>{
+const $ = i => document.getElementById(i), API = 'https://site.web.api.espn.com/apis/site/v2/sports/';   // site.api.espn.com refuses pages opened as a plain file
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// stat: [name, parts "category|label" added together, can it go down?]
+const STATS = {
+  'basketball/nba': {PTS:['points',['|PTS']],REB:['rebounds',['|REB']],AST:['assists',['|AST']],TPM:['threes',['|3PT']],PRA:['points + rebounds + assists',['|PTS','|REB','|AST']],PR:['points + rebounds',['|PTS','|REB']],PA:['points + assists',['|PTS','|AST']],RA:['rebounds + assists',['|REB','|AST']],STL:['steals',['|STL']],BLK:['blocks',['|BLK']]},
+  'football/nfl': {PY:['passing yards',['passing|YDS'],1],CMP:['completions',['passing|C/ATT']],PTD:['passing touchdowns',['passing|TD']],INT:['interceptions thrown',['passing|INT']],RY:['rushing yards',['rushing|YDS'],1],CAR:['carries',['rushing|CAR']],REC:['receptions',['receiving|REC']],CY:['receiving yards',['receiving|YDS'],1],RRY:['rushing + receiving yards',['rushing|YDS','receiving|YDS'],1],LNG:['longest reception',['receiving|LONG']],TD:['touchdowns (rush or catch)',['rushing|TD','receiving|TD']]}};
+const START = [];
+let P = START, draft = [], games = {};
+const was = {};   // last number shown per leg, so a change can pop
+try { P = JSON.parse(localStorage.parlays) } catch {}
+const store = () => { try { localStorage.parlays = JSON.stringify(P) } catch { $('msg').textContent = 'This browser will not save your parlays after you close the page.' } };
+
+const when = d => new Date(d).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+// one leg against one ESPN game summary
+function grade(l, s) {
+  const c = s.header.competitions[0], st = c.status, state = st.type.state, final = !!st.type.completed;
+  const sc = c.competitors.map(t => [t.team.abbreviation, +t.score || 0]);
+  const game = sc.map(t => t.join(' ')).join(', ') + ' · ' + (state === 'pre' ? when(c.date) : st.type.shortDetail || '');
+  if (state === 'pre') return {game, cls: 'wait', now: null, text: 'Not started'};
+  if (state === 'post' && !final) return {game, cls: 'wait', now: null, text: 'Game postponed or canceled: check FanDuel'};
+  let now = 0, found = 0, slip = 1, line = l.line, over = l.side === 'O';
+  if (l.who[0] === '@') {
+    const me = sc.find(t => t[0] === l.who.slice(1));
+    if (l.who === '@TOTAL') now = sc[0][1] + sc[1][1], slip = 0;
+    else now = me[1] - sc.find(t => t !== me)[1], line = -l.line, over = true;
+  } else {
+    const [, parts, down] = STATS[l.lg][l.stat]; slip = down;
+    for (const t of s.boxscore?.players || []) for (const cat of t.statistics) for (const a of cat.athletes)
+      if (a.athlete.displayName === l.who && a.stats?.length) { found = 1;
+        for (const p of parts) { const [k, lab] = p.split('|'), i = cat.labels.indexOf(lab); if ((!k || k === cat.name) && i >= 0) now += parseInt(a.stats[i]) || 0; } }
+    if (!found && final) return {game, cls: 'wait', now: null, text: 'No stats found. If he did not play, FanDuel usually voids the leg'};
+  }
+  const won = over ? now > line : now < line, past = now > line;
+  if (final) return {game, now, line, cls: now === line ? 'wait' : won ? 'hit' : 'miss', text: now === line ? 'Push' : won ? 'HIT' : 'MISSED'};
+  if (past && !slip) return {game, now, line, cls: over ? 'hit' : 'miss', text: over ? 'HIT' : 'MISSED'};
+  if (l.who[0] === '@' && l.who !== '@TOTAL') return {game, now, line, cls: won ? 'good' : 'bad', text: won ? 'Covering now' : 'Not covering now'};
+  const q = l.lg.includes('nba') ? 12 : 15, [m, sec] = String(st.displayClock || '').split(':'), clock = sec === undefined ? 0 : +m + sec / 60;
+  const gone = st.period <= 4 ? q * st.period - clock : 0, pace = gone >= q / 2 && l.stat !== 'LNG' ? now / gone * q * 4 : null;
+  const room = Math.floor(line) - now, need = Math.floor(line) + 1 - now;
+  const text = past ? (over ? 'Over the line now' : 'Over the line now, needs to drop back') : over ? `Needs ${need} more` : `Can add ${room} more`;
+  const ok = past ? over : pace === null ? true : over ? pace > line : pace < line;
+  return {game, now, line, cls: ok ? 'good' : 'bad', text: text + (pace === null ? '' : ` · on pace for ${pace.toFixed(1)}`)};
+}
+const parts = l => l.who === '@TOTAL' ? ['Game total', `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line}`] : l.who[0] === '@' ? [l.who.slice(1), l.line ? (l.line > 0 ? '+' : '') + l.line : 'to win']
+  : [l.who, `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line} ${STATS[l.lg][l.stat][0]}`];
+const label = l => parts(l).join(' ');
+
+// self-check: over locks early, under loses early, yards never lock early, push, spread, did not play
+{ const box = (lab, v, name = '') => ({players: [{statistics: [{name, labels: lab, athletes: [{athlete: {displayName: 'A'}, stats: v}]}]}]});
+  const S = (state, b, x = 10, y = 7) => ({header: {competitions: [{status: {period: 2, displayClock: '6:00', type: {state, completed: state === 'post', shortDetail: ''}}, competitors: [{team: {abbreviation: 'X'}, score: x}, {team: {abbreviation: 'Y'}, score: y}]}]}, boxscore: b});
+  const n = (st, side, line, state, v) => grade({lg: 'basketball/nba', who: 'A', stat: st, side, line}, S(state, box(['PTS', '3PT'], v))).cls;
+  const f = (side, line, state) => grade({lg: 'football/nfl', who: 'A', stat: 'RY', side, line}, S(state, box(['YDS'], ['50'], 'rushing'))).cls, t = (who, line) => grade({lg: 'football/nfl', who, side: 'O', line}, S('post', {})).cls;
+  const got = [n('PTS','O',9.5,'in',['10','0-1']), n('PTS','U',9.5,'in',['10','0-1']), n('TPM','U',1.5,'post',['0','1-9']), n('PTS','O',10,'post',['10','0-0']), n('PTS','U',30.5,'in',['4','0-0']), n('PTS','O',30.5,'in',['4','0-0']),
+    f('O',49.5,'in'), f('U',49.5,'in'), f('U',49.5,'post'), t('@X',-2.5), t('@Y',2.5), t('@TOTAL',16.5), grade({lg:'basketball/nba',who:'B',stat:'PTS',side:'O',line:1}, S('post', box(['PTS'],['1']))).cls].join();
+  if (got !== 'hit,miss,hit,wait,good,bad,good,bad,miss,hit,miss,hit,wait') throw Error('self-check failed: ' + got); }
+
+const get = async u => { const r = await fetch(API + u); if (!r.ok) throw Error('ESPN ' + r.status); return r.json() };
+async function refresh() {
+  const seen = {}, all = P.flatMap(p => p.legs), ids = [...new Set(all.map(l => l.lg + '/summary?event=' + l.g))], G = {}; let bad = 0;
+  await Promise.all(ids.map(async u => { try { G[u] = await get(u) } catch { bad++ } }));
+  $('list').innerHTML = P.map((p, i) => {
+    const R = p.legs.map(l => { const s = G[l.lg + '/summary?event=' + l.g]; try { return s ? {...grade(l, s), live: s.header.competitions[0].status.type.state === 'in'} : {cls: 'wait', now: null, text: 'No connection, retrying', game: ''} } catch { return {cls: 'wait', now: null, text: 'Could not read this leg', game: ''} } });
+    const hit = R.filter(r => r.cls === 'hit').length, lost = R.some(r => r.cls === 'miss'), won = hit === R.length;
+    return `<section class="${lost ? 'lost' : won ? 'won' : ''}"><div class="top"><h2>${esc(p.name)}</h2><button class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
+      <div class="seg">${R.map(r => `<i class="${r.cls}"></i>`).join('')}</div>
+      <div class="state ${lost ? 'miss' : won ? 'hit' : 'good'}">${lost ? 'Lost' : won ? 'Winner!' : 'Still alive'}<small>${hit} of ${R.length} legs hit</small></div>` + p.legs.map((l, j) => {
+      const r = R[j], spread = l.who[0] === '@' && l.who !== '@TOTAL', [who, pick] = parts(l), key = l.g + label(l), pop = key in was && r.now !== null && was[key] !== r.now;
+      if (r.now !== null) seen[key] = r.now;
+      return `<div class="leg"><div><div class="who">${esc(who)}</div><div class="pick">${esc(pick)}</div></div>
+        <div class="num ${r.cls}${pop ? ' pop' : ''}">${r.now === null ? '' : spread ? (r.now > 0 ? '+' : '') + r.now : `${r.now}<span> / ${esc(l.line)}</span>`}</div>
+        <div class="wide">${r.now === null || spread ? '' : `<div class="bar ${r.cls}"><i style="width:${Math.max(0, Math.min(100, r.now / Math.max(r.line, .5) * 100))}%"></i></div>`}<div class="${r.cls}">${esc(r.text)}</div><small class="${r.live ? 'on' : ''}">${esc(r.game)}</small></div></div>` }).join('') + '</section>' }).join('') || '<section><h2>No parlays yet</h2>Add one below.</section>';
+  Object.assign(was, seen);
+  $('msg').textContent = (bad ? 'Some games did not load. Trying again. ' : '') + 'Updated ' + new Date().toLocaleTimeString() + ', every 10 seconds. Stats from ESPN.';
+}
+async function loop() { try { await refresh() } finally { setTimeout(loop, 10000) } }
+
+async function loadGames() {
+  $('stat').innerHTML = Object.entries(STATS[$('lg').value]).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+  try { games = Object.fromEntries((await get($('lg').value + '/scoreboard')).events.map(e => [e.id, e])) } catch { games = {}; $('msg').textContent = 'Could not load the games list.' }
+  $('g').innerHTML = Object.values(games).map(e => `<option value="${esc(e.id)}">${esc(e.shortName)} · ${esc(e.status.type.state === 'pre' ? when(e.date) : e.status.type.shortDetail)}</option>`).join('') || '<option value="">No games today</option>';
+  loadPlayers();
+}
+async function loadPlayers() {
+  const id = $('g').value, lg = $('lg').value, teams = games[id]?.competitions[0].competitors.map(c => c.team) || [];
+  const R = await Promise.all(teams.map(t => get(`${lg}/teams/${t.id}/roster`).then(r => r.athletes.flatMap(a => a.items || [a]).map(a => a.displayName).sort(), () => [])));
+  if (id !== $('g').value) return;
+  $('who').innerHTML = teams.map((t, i) => `<optgroup label="${esc(t.displayName)}">${R[i].map(n => `<option>${esc(n)}</option>`).join('')}</optgroup>`).join('') + (teams.length ? `<optgroup label="Game lines"><option value="@TOTAL">Game total</option>${teams.map(t => `<option value="@${esc(t.abbreviation)}">${esc(t.abbreviation)} spread or win</option>`).join('')}</optgroup>` : '');
+}
+const showDraft = () => $('draft').innerHTML = draft.map((l, i) => `<div class="top"><span>${esc(label(l))}</span><button type="button" class="x" data-undo="${i}">Remove</button></div>`).join('');
+$('lg').onchange = loadGames; $('g').onchange = loadPlayers;
+$('f').onsubmit = e => { e.preventDefault(); if (!$('who').value || !$('g').value) return;
+  draft.push({lg: $('lg').value, g: $('g').value, who: $('who').value, stat: $('stat').value, side: $('side').value, line: +$('line').value}); $('line').value = ''; showDraft() };
+$('draft').onclick = e => { const i = e.target.dataset.undo; if (i !== undefined) { draft.splice(i, 1); showDraft() } };
+$('save').onclick = () => { if (!draft.length) return; P.unshift({name: draft.length === 1 ? 'Single' : draft.length + '-leg', legs: draft}); draft = []; store(); showDraft(); refresh(); scrollTo(0, 0) };
+$('list').onclick = e => { const i = e.target.dataset.del; if (i !== undefined) { P.splice(i, 1); store(); refresh() } };
+loadGames(); loop();
+}</script></body></html>
