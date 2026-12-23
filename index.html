@@ -190,17 +190,31 @@ function pickGame() {
     return `<button type="button" data-game="${esc(u)}" aria-pressed="${u === game}"><small class="${state(G[u]) === 'in' ? 'live' : ''}">${esc(state(G[u]) === 'pre' ? when(c.date) : (c.status.type.shortDetail || '').replace(' - ', ' '))}</small>${img(logo(a.team))}<span>${state(G[u]) === 'pre' ? 'at' : `${esc(a.score)}-${esc(h.score)}`}</span>${img(logo(h.team))}</button>` }).join('')}</div>`;
 }
 const legsIn = u => P.flatMap(p => p.legs).filter(l => l.lg + '/summary?event=' + l.g === u);
-// everything that happened, newest first; plays by your players show where the leg stands
+// what one play added to one player's numbers
+function moved(p, id, name) {
+  const ids = (p.participants || []).map(x => x.athlete?.id), t = p.text || '', first = ids[0] === id, m = {};
+  if (p.scoringPlay && first) { m.PTS = p.scoreValue; if (p.scoreValue === 3) m['3PT'] = 1 }
+  if (/ rebound/.test(t) && first) m.REB = 1;
+  if (t.includes(`(${name} assists)`)) m.AST = 1;
+  if (t.includes(`(${name} steals)`)) m.STL = 1;
+  if (t.startsWith(name + ' blocks ')) m.BLK = 1;
+  return m;
+}
+{ const ft = {participants: [{athlete: {id: '1'}}], scoringPlay: true, scoreValue: 1, text: 'Al Bo makes free throw 2 of 2'}, as = {participants: [{athlete: {id: '2'}}, {athlete: {id: '1'}}], scoringPlay: true, scoreValue: 3, text: 'Cy Do makes three (Al Bo assists)'};
+  if (JSON.stringify([moved(ft, '1', 'Al Bo'), moved(as, '1', 'Al Bo'), moved(as, '2', 'Cy Do')]) !== '[{"PTS":1},{"AST":1},{"PTS":3,"3PT":1}]') throw Error('play self-check failed') }
+// everything that happened, newest first; a leg shows only on the play that moved it, green for an OVER, red for an UNDER
 function feed() {
   const top = pickGame(), s = G[game]; if (!s) return '';
-  const who = new Map(), legs = new Map(), teams = Object.fromEntries(s.header.competitions[0].competitors.map(c => [c.team.id, c.team]));
+  const who = new Map(), teams = Object.fromEntries(s.header.competitions[0].competitors.map(c => [c.team.id, c.team]));
   for (const t of s.boxscore?.players || []) for (const k of t.statistics) for (const a of k.athletes) who.set(a.athlete.id, {img: a.athlete.headshot?.href, color: t.team.color, team: t.team.logo});
-  for (const l of legsIn(game)) { const c = card(l, s); if (!c.id) continue; let g; try { g = grade(l, s) } catch { continue } const m = legs.get(c.id) || new Map(); m.set(label(l), `<div class="leg-line ${g.cls}">${esc(l.who)} ${esc(parts(l)[1])}: has ${esc(g.now)}</div>`); legs.set(c.id, m) }
+  const uniq = [...new Map(legsIn(game).map(l => [label(l), l])).values()].map(l => ({l, id: card(l, s).id, n: 0})).filter(x => x.id), hits = new Map(), done = new Set(), mineIds = new Set(uniq.map(x => x.id));
+  for (const p of s.plays || []) if (!done.has(p.id)) { done.add(p.id); for (const x of uniq) { const m = moved(p, x.id, x.l.who), d = STATS[x.l.lg][x.l.stat][1].reduce((a, k) => a + (m[k.slice(1)] || 0), 0); if (!d) continue; x.n += d;
+    hits.set(p.id, (hits.get(p.id) || '') + `<div class="leg-line ${x.l.side === 'O' ? 'hit' : 'miss'}">${esc(x.l.who)} ${esc(parts(x.l)[1])}: now ${x.n}</div>`) } }
   const all = s.plays || [...(s.drives?.previous || []), ...(s.drives?.current ? [s.drives.current] : [])].flatMap(d => d.plays || []), seen = new Set(), rows = [];
-  for (let i = all.length - 1; i >= 0 && rows.length < 60; i--) { const p = all[i], ids = (p.participants || []).map(x => x.athlete?.id), my = ids.filter(x => legs.has(x));
+  for (let i = all.length - 1; i >= 0 && rows.length < 60; i--) { const p = all[i], ids = (p.participants || []).map(x => x.athlete?.id), my = ids.filter(x => mineIds.has(x));
     if (!p.text || seen.has(p.id) || mine && s.plays && !my.length) continue; seen.add(p.id);
     const c = who.get(my[0] ?? ids[0]), t = teams[p.team?.id || p.start?.team?.id];
-    rows.push(`<div class="play">${c ? face(c) : t ? face({}, t) : '<div></div>'}<div><div class="when"><b>${esc(p.awayScore)}-${esc(p.homeScore)}</b> ${p.period?.number > 4 ? 'OT' : 'Q' + esc(p.period?.number)} ${esc(p.clock?.displayValue || '')}</div><div class="what">${esc(p.text.trim())}</div>${p.text.includes('enters the game') ? '' : my.flatMap(x => [...legs.get(x).values()]).join('')}</div></div>`) }
+    rows.push(`<div class="play">${c ? face(c) : t ? face({}, t) : '<div></div>'}<div><div class="when"><b>${esc(p.awayScore)}-${esc(p.homeScore)}</b> ${p.period?.number > 4 ? 'OT' : 'Q' + esc(p.period?.number)} ${esc(p.clock?.displayValue || '')}</div><div class="what">${esc(p.text.trim())}</div>${hits.get(p.id) || ''}</div></div>`) }
   return top + board(s) + (s.plays ? `<div class="only"><button type="button" data-mine="0" aria-pressed="${!mine}">Everything</button><button type="button" data-mine="1" aria-pressed="${mine}">My players</button></div>` : '') + (rows.join('') || `<p class="none">${mine && s.plays ? 'None of your players have done anything yet.' : 'Plays show up here once the game starts.'}</p>`);
 }
 // who is on the court for each team, then stats for everyone who has played
