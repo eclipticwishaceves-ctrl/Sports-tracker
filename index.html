@@ -69,7 +69,7 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 <main id="list"></main>
 <dialog id="help" aria-labelledby="helpt"><h2 id="helpt">Upload photo</h2>
 <p>Add a parlay from a screenshot instead of typing it in.</p>
-<ol><li>In FanDuel, open your bet so every leg and the game show.</li><li>Take a screenshot.</li><li>Tap Upload photo and pick it. The parlay shows up under Active and tracks itself.</li></ol>
+<ol><li>Open your sportsbook and tap the bet so every leg and the game show.</li><li>Take a screenshot.</li><li>Tap Upload photo and pick it. The parlay shows up under Active and tracks itself.</li></ol>
 <p>Long bet? Pick two screenshots. If a leg is unclear, you check the list before it saves.</p>
 <p>Your photo is read on your phone and never uploaded, so your balance and bet ID stay private.</p>
 <p>Works with NBA player bets that say YES or NO. NFL is new, so double-check those.</p>
@@ -114,7 +114,7 @@ function grade(l, s) {
   const sc = c.competitors.map(t => [t.team.abbreviation, +t.score || 0]);
   const game = sc.map(t => t.join(' ')).join(', ') + ' · ' + (state === 'pre' ? when(c.date) : st.type.shortDetail || '');
   if (state === 'pre') return {game, cls: 'wait', now: null, text: 'Not started'};
-  if (state === 'post' && !final) return {game, cls: 'wait', now: null, text: 'Game postponed or canceled: check FanDuel'};
+  if (state === 'post' && !final) return {game, cls: 'wait', now: null, text: 'Game postponed or canceled: check your sportsbook'};
   let now = 0, found = 0, slip = 1, line = l.line, over = l.side === 'O';
   if (l.who[0] === '@') {
     const me = sc.find(t => t[0] === l.who.slice(1));
@@ -125,7 +125,7 @@ function grade(l, s) {
     for (const t of s.boxscore?.players || []) for (const cat of t.statistics) for (const a of cat.athletes)
       if (a.athlete.displayName === l.who && a.stats?.length) { found = 1;
         for (const p of parts) { const [k, lab] = p.split('|'), i = cat.labels.indexOf(lab); if ((!k || k === cat.name) && i >= 0) now += parseInt(a.stats[i]) || 0; } }
-    if (!found && final) return {game, cls: 'wait', now: null, text: 'No stats found. If he did not play, FanDuel usually voids the leg'};
+    if (!found && final) return {game, cls: 'wait', now: null, text: 'No stats found. If he did not play, your sportsbook usually voids the leg'};
   }
   const won = over ? now > line : now < line, past = now > line;
   if (final) return {game, now, line, cls: now === line ? 'wait' : won ? 'hit' : 'miss', text: now === line ? 'Push' : won ? 'HIT' : 'MISSED'};
@@ -252,7 +252,7 @@ function draw() {
         <div class="wide">${r.now === null || spread ? '' : bar(l, r)}<div class="say ${r.cls}">${esc(r.text.replace(' · ', ', ').replace('HIT', 'Hit').replace('MISSED', 'Missed'))}</div></div></button>${up && S[j] ? more(l, S[j]) : ''}</div>` }).join('') + `<button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></section>`;
     return [done ? 1 : 0, html] });
   document.querySelectorAll('[data-tab]').forEach(b => { const n = T.filter(t => t[0] === +b.dataset.tab).length; b.textContent = ['Active', 'Settled', 'Game', 'Players'][b.dataset.tab] + (n ? ' ' + n : ''); b.setAttribute('aria-selected', +b.dataset.tab === tab) });
-  const next = $('list').cloneNode(false); next.innerHTML = (tab === 2 ? feed() : tab === 3 ? players() : T.filter(t => t[0] === tab).map(t => t[1]).join('')) || `<p class="none">${['No active parlays. Tap Upload photo and pick a FanDuel screenshot.', 'Finished parlays show up here.', 'Add a parlay to follow its game here.', 'Add a parlay to see its players here.'][tab]}</p>`;
+  const next = $('list').cloneNode(false); next.innerHTML = (tab === 2 ? feed() : tab === 3 ? players() : T.filter(t => t[0] === tab).map(t => t[1]).join('')) || `<p class="none">${['No active parlays. Tap Upload photo and pick a screenshot of your bet.', 'Finished parlays show up here.', 'Add a parlay to follow its game here.', 'Add a parlay to see its players here.'][tab]}</p>`;
   morph($('list'), next);
 }
 async function loop() { try { await refresh() } finally { setTimeout(loop, 10000) } }
@@ -338,7 +338,7 @@ $('photo').onchange = async e => {
       else { for (const l of legs) if (!draft.some(d => sig({legs: [d]}) === sig({legs: [l]}))) draft.push(l); odd.push(`${legs.length} of ${s.want || s.legs.length}`) }   // cut off or unsure: the user checks it first
     }
     store(); showDraft(); if (added) { tab = 0; scrollTo(0, 0) } if (odd.length) form(true);
-    say(!seenAny ? 'No parlay found in that photo. Open the bet in FanDuel so every leg and the game show, then screenshot it.' : [added ? `Added ${added} ${added === 1 ? 'parlay' : 'parlays'}.` : '', dupes ? `${dupes === 1 ? 'That parlay is' : dupes + ' of those are'} already here.` : '', odd.length ? `Got ${odd.join(' and ')} legs. Check the list below, then add what is missing or save it.` : ''].filter(Boolean).join(' '));
+    say(!seenAny ? 'No parlay found in that photo. Open your sportsbook, tap the bet so every leg and the game show, then screenshot it and upload it here.' : [added ? `Added ${added} ${added === 1 ? 'parlay' : 'parlays'}.` : '', dupes ? `${dupes === 1 ? 'That parlay is' : dupes + ' of those are'} already here.` : '', odd.length ? `Got ${odd.join(' and ')} legs. Check the list below, then add what is missing or save it.` : ''].filter(Boolean).join(' '));
   } catch { say('The photo could not be read. Check your connection and try again.') }
   $('up').classList.remove('busy'); refresh(); if (!odd.length) setTimeout(() => say(''), 8000);
 };
