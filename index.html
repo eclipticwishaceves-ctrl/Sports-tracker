@@ -32,7 +32,7 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin:0}.head p{margin:0;flex
 .bar u{position:absolute;top:-4px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:#fff;text-decoration:none}.bar u span{position:absolute;top:25px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:700;color:#fff}.bar>b{position:absolute;top:-4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid currentColor;transition:left .6s}
 .say{font-size:15px;font-weight:600;padding-right:64px}
 .hit{color:var(--hit)}.good{color:var(--good)}.bad{color:var(--mid)}.miss{color:var(--miss)}.wait{color:var(--soft)}
-.play{border-bottom:1px solid var(--line);align-items:start}.play .when{color:var(--soft);font-size:15px}.play .when b{color:var(--blue)}.play .what{font-size:18px;line-height:1.3;font-weight:700;margin:2px 0}.play .leg-line{font-size:15px}
+.play{border-bottom:1px solid var(--line);align-items:start}.play .when{color:var(--soft);font-size:15px}.play .when img{width:18px;height:18px;object-fit:contain;vertical-align:-3px;margin:0 5px}.play .when img:first-child{margin-left:0}.play .when .up{color:#fff;font-weight:700}.play .did{color:var(--soft);font-size:15px;line-height:1.4}.play .did.main{color:#fff;font-size:16px}.play .did span{color:var(--soft)}.play .what{font-size:18px;line-height:1.3;font-weight:700;margin:2px 0}.play .leg-line{font-size:15px}
 .more{padding:0 16px 18px}.more p{margin:0 0 10px;font-weight:600}.more table{width:100%;border-collapse:collapse;text-align:center;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}.more caption{text-align:left;padding:6px 0;color:var(--soft);text-transform:capitalize}.more th{padding-top:10px;font-size:14px;font-weight:500;color:var(--soft)}.more td{padding-bottom:10px;font-size:19px;font-weight:700}
 .more ul{margin:12px 0 0;padding:0;list-style:none}.more li{display:grid;grid-template-columns:76px 1fr;padding:6px 0;font-size:15px}.more li b{font-weight:500;color:var(--soft)}
 .x{display:block;width:100%;min-height:48px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
@@ -156,7 +156,7 @@ function more(l, s) {
   const nba = l.lg.includes('nba'), want = nba ? ['MIN', 'PTS', 'REB', 'AST', '3PT', 'PF'] : null, plays = s.plays || [], mine = plays.filter(p => p.participants?.some(x => x.athlete?.id === c.id));
   const live = s.header.competitions[0].status.type.state === 'in';
   return `<div class="more">${live && nba ? `<p class="${c.a.active ? 'hit' : 'wait'}">${c.a.active ? 'On the court' : 'On the bench'}</p>` : ''}` + rows.map(([n, v]) => { v = v.filter(x => !want || want.includes(x[0])).slice(0, 7); return `<table>${nba ? '' : `<caption>${esc((n || '').replace(/([A-Z])/g, ' $1'))}</caption>`}<tr>${v.map(x => `<th>${esc(x[0])}</th>`).join('')}</tr><tr>${v.map(x => `<td>${esc(x[1])}</td>`).join('')}</tr></table>` }).join('') +
-    (mine.length ? `<ul>${mine.slice(-3).reverse().map(p => `<li><b>Q${esc(p.period.number)} ${esc(p.clock.displayValue)}</b>${esc(p.text)}</li>`).join('')}</ul>` : '') + '</div>' }
+    (mine.length ? `<ul>${mine.slice(-3).reverse().map(p => `<li><b>Q${esc(p.period.number)} ${esc(p.clock.displayValue)}</b>${esc(flat(p.text))}</li>`).join('')}</ul>` : '') + '</div>' }
 if (!bar({line: 5}, {now: 3.5}).includes('width:50%') || !bar({line: 5}, {now: 3.5, pace: 7}).includes('width:95.2') || card({who: 'A'}).no !== undefined || hex('x;y') !== '#3a3f48') throw Error('card self-check failed');
 function board(s) { const c = s.header.competitions[0], t = [...c.competitors].sort((a, b) => (a.homeAway === 'home') - (b.homeAway === 'home')), st = c.status.type;
   const team = x => `<div class="tm">${img(logo(x.team))}<div>${st.state === 'pre' ? '' : `<b>${esc(x.score)}</b>`}${esc(x.team.name || x.team.abbreviation)}</div></div>`;
@@ -212,19 +212,35 @@ function moved(p, id, name) {
 }
 { const ft = {participants: [{athlete: {id: '1'}}], scoringPlay: true, scoreValue: 1, text: 'Al Bo makes free throw 2 of 2'}, as = {participants: [{athlete: {id: '2'}}, {athlete: {id: '1'}}], scoringPlay: true, scoreValue: 3, text: 'Cy Do makes three (Al Bo assists)'};
   if (JSON.stringify([moved(ft, '1', 'Al Bo'), moved(as, '1', 'Al Bo'), moved(as, '2', 'Cy Do')]) !== '[{"PTS":1},{"AST":1},{"PTS":3,"3PT":1}]') throw Error('play self-check failed') }
+// a basket's short name: "Layup", "3-pointer", "Free throw 1 of 2"
+function shot(p) {
+  const t = p.type?.text || '', ft = /Free Throw(?: - (.+))?/.exec(t);
+  if (ft) return /\d/.test(ft[1]) ? 'Free throw ' + ft[1] : ft[1] ? ft[1] + ' free throw' : 'Free throw';
+  if (p.scoreValue === 3) return '3-pointer';
+  const kind = /Dunk/.test(t) ? 'dunk' : /Layup/.test(t) ? 'layup' : /Hook/.test(t) ? 'hook shot' : /Tip/.test(t) ? 'tip-in' : /Floating/.test(t) ? 'floater' : 'jumper', a = /Alley Oop/.test(t) ? 'alley-oop ' + kind : kind;
+  return a[0].toUpperCase() + a.slice(1);
+}
+// "(Al Bo assists)" reads ", Al Bo assists" wherever a play is one line of text
+const flat = t => t.trim().replace(/\s*\(([^)]+ (?:assists|steals))\)/, ', $1');
+if ([shot({type: {text: 'Cutting Layup Shot'}, scoreValue: 2}), shot({type: {text: 'Free Throw - 1 of 2'}, scoreValue: 1}), shot({type: {text: 'Free Throw - Technical'}, scoreValue: 1}), shot({type: {text: 'Jump Shot'}, scoreValue: 3}), flat('Cy Do makes layup (Al Bo assists)')].join('|') !== 'Layup|Free throw 1 of 2|Technical free throw|3-pointer|Cy Do makes layup, Al Bo assists') throw Error('shot self-check failed');
 // everything that happened, newest first; a leg shows only on the play that moved it, green for an OVER, red for an UNDER
 function feed() {
   const top = pickGame(), s = G[game]; if (!s) return '';
   const who = new Map(), teams = Object.fromEntries(s.header.competitions[0].competitors.map(c => [c.team.id, c.team]));
-  for (const t of s.boxscore?.players || []) for (const k of t.statistics) for (const a of k.athletes) who.set(a.athlete.id, {img: a.athlete.headshot?.href, color: t.team.color, team: t.team.logo});
-  const uniq = [...new Map(legsIn(game).map(l => [label(l), l])).values()].map(l => ({l, id: card(l, s).id, n: 0})).filter(x => x.id), hits = new Map(), mover = new Map(), done = new Set(), mineIds = new Set(uniq.map(x => x.id));
-  for (const p of s.plays || []) if (!done.has(p.id)) { done.add(p.id); for (const x of uniq) { const m = moved(p, x.id, x.l.who), d = STATS[x.l.lg][x.l.stat][1].reduce((a, k) => a + (m[k.slice(1)] || 0), 0); if (!d) continue; x.n += d; if (!mover.has(p.id)) mover.set(p.id, x.id);
+  for (const t of s.boxscore?.players || []) for (const k of t.statistics) for (const a of k.athletes) who.set(a.athlete.id, {name: a.athlete.displayName, short: a.athlete.shortName || a.athlete.displayName, img: a.athlete.headshot?.href, color: t.team.color, team: t.team.logo});
+  const uniq = [...new Map(legsIn(game).map(l => [label(l), l])).values()].map(l => ({l, id: card(l, s).id, n: 0})).filter(x => x.id), hits = new Map(), mover = new Map(), lines = new Map(), tot = {}, done = new Set(), mineIds = new Set(uniq.map(x => x.id));
+  for (const p of s.plays || []) if (!done.has(p.id)) { done.add(p.id);
+    for (const id of new Set((p.participants || []).map(x => x.athlete?.id))) { const w = who.get(id); if (!w) continue; const m = moved(p, id, w.name), n = tot[id] ??= {};
+      for (const k in m) n[k] = (n[k] || 0) + m[k];
+      for (const [k, u] of [['PTS', 'pt'], ['AST', 'ast'], ['STL', 'stl']]) if (m[k]) (lines.get(p.id) || lines.set(p.id, []).get(p.id)).push(`<div class="did${k === 'PTS' ? ' main' : ''}">${esc(w.short)} <span>· ${n[k]} ${u}</span></div>`) }
+    for (const x of uniq) { const m = moved(p, x.id, x.l.who), d = STATS[x.l.lg][x.l.stat][1].reduce((a, k) => a + (m[k.slice(1)] || 0), 0); if (!d) continue; x.n += d; if (!mover.has(p.id)) mover.set(p.id, x.id);
     hits.set(p.id, (hits.get(p.id) || '') + `<div class="leg-line ${x.l.side === 'O' ? 'hit' : 'miss'}">${esc(x.l.who)} ${esc(parts(x.l)[1])}: now ${x.n}</div>`) } }
   const all = s.plays || [...(s.drives?.previous || []), ...(s.drives?.current ? [s.drives.current] : [])].flatMap(d => d.plays || []), seen = new Set(), rows = [];
+  const sides = Object.fromEntries(s.header.competitions[0].competitors.map(c => [c.homeAway, c.team])), logo = Object.fromEntries(['away', 'home'].map(h => [h, img((s.boxscore?.players || []).find(t => t.team.id === sides[h]?.id)?.team.logo || sides[h]?.logos?.[0]?.href)])), up = (p, h) => p.scoringPlay && p.team?.id === sides[h]?.id ? ' class="up"' : '';
   for (let i = all.length - 1; i >= 0 && rows.length < 60; i--) { const p = all[i], ids = (p.participants || []).map(x => x.athlete?.id), my = ids.filter(x => mineIds.has(x));
     if (!p.text || seen.has(p.id) || mine && s.plays && !my.length) continue; seen.add(p.id);
     const c = who.get(mover.get(p.id) ?? ids[0]), t = teams[p.team?.id || p.start?.team?.id];
-    rows.push(`<div class="play">${c ? face(c) : t ? face({}, t) : '<div></div>'}<div><div class="when"><b>${esc(p.awayScore)}-${esc(p.homeScore)}</b> ${p.period?.number > 4 ? 'OT' : 'Q' + esc(p.period?.number)} ${esc(p.clock?.displayValue || '')}</div><div class="what">${esc(p.text.trim())}</div>${hits.get(p.id) || ''}</div></div>`) }
+    rows.push(`<div class="play">${c ? face(c) : t ? face({}, t) : '<div></div>'}<div><div class="when">${logo.away}<span${up(p, 'away')}>${esc(p.awayScore)}</span>-<span${up(p, 'home')}>${esc(p.homeScore)}</span>${logo.home} ${p.period?.number > 4 ? 'OT' : 'Q' + esc(p.period?.number)} ${esc(p.clock?.displayValue || '')}</div><div class="what">${esc(s.plays && p.scoringPlay ? shot(p) : lines.has(p.id) ? p.text.replace(/\s*\([^)]*\)\s*$/, '') : flat(p.text))}</div>${(lines.get(p.id) || []).join('')}${hits.get(p.id) || ''}</div></div>`) }
   return top + board(s) + (s.plays ? `<div class="only"><button type="button" data-mine="0" aria-pressed="${!mine}">Everything</button><button type="button" data-mine="1" aria-pressed="${mine}">My players</button></div>` : '') + (rows.join('') || `<p class="none">${mine && s.plays ? 'None of your players have done anything yet.' : 'Plays show up here once the game starts.'}</p>`);
 }
 // who is on the court for each team, then stats for everyone who has played
