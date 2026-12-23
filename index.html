@@ -11,15 +11,21 @@ header svg{position:absolute;right:-40px;top:-70px;width:300px;height:300px;opac
 h1{font:800 46px/1 var(--big);margin:0}header p{margin:6px 0 0;color:#fff;font-size:14px}
 main{padding:0 12px}
 section,form{background:var(--tile);border-radius:18px;padding:16px;margin-block:16px;box-shadow:0 10px 30px #0008;border:2px solid #ffffff1a}
-section.won{border-color:var(--hit);box-shadow:0 0 34px #4df08a66}section.lost{opacity:.72}
+section.won{border-color:var(--hit);box-shadow:0 0 34px #4df08a66}section.lost{border-color:#0000;box-shadow:none}section.lost h2{color:var(--dim)}
 h2{font:800 27px/1.1 var(--big);margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .seg{display:flex;gap:5px;margin:12px 0 8px}.seg i{flex:1;height:9px;border-radius:5px;background:currentColor;opacity:.95}.seg .wait{opacity:.3}
 .state{font:800 20px/1 var(--big)}.state small{font:400 14px/1 Saira,"Segoe UI",sans-serif;margin-left:6px}
-.leg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:14px 0 12px;border-top:1px dashed #ffffff33;margin-top:10px}
-.who{font:800 23px/1.1 var(--big)}.pick{font-weight:600}.wide{grid-column:1/-1}
-.num{font:800 50px/.9 var(--big);text-align:right;font-variant-numeric:tabular-nums}.num span{font-size:22px;color:var(--dim)}
-.bar{height:14px;border-radius:7px;background:#ffffff1c;overflow:hidden;margin:10px 0 7px}.bar i{display:block;height:100%;border-radius:7px;background:currentColor;box-shadow:0 0 14px currentColor}
+.game{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:14px -16px 0;padding:8px 16px;background:#000a;border-block:2px solid #ffffff1f}
+.tm{display:flex;align-items:center;gap:8px;font:800 34px/1 var(--big);font-variant-numeric:tabular-nums}.tm:last-child{flex-direction:row-reverse}.tm img{width:42px;height:42px;object-fit:contain}.tm small{font:600 15px/1 Saira,sans-serif;color:var(--ink)}.game p{margin:0;text-align:center;font-size:14px;font-weight:600}
+.leg{display:grid;grid-template-columns:84px minmax(0,1fr) auto;column-gap:12px;align-items:center;margin-top:14px}
+.pic{position:relative;overflow:hidden;height:92px;border-radius:14px;background:linear-gradient(160deg,#fff3,#0000 45%,#0007),var(--team,#4a3527)}
+.pic b{position:absolute;inset:-6px 0 auto;text-align:center;font:800 86px/1 var(--big);color:#fff;opacity:.3}.pic img{position:absolute;left:50%;bottom:0;height:84px;transform:translateX(-50%);filter:drop-shadow(0 4px 6px #0009)}.pic img.logo{height:66px;bottom:13px}
+.out .pic{filter:grayscale(1)}
+.who{font:800 24px/1.05 var(--big)}.pick{font-weight:600;margin-top:3px}.wide{grid-column:1/-1}
+.num{font:800 56px/.9 var(--big);text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 22px color-mix(in srgb,currentColor 45%,#0000)}.num span{display:block;font-size:17px;color:var(--dim);text-shadow:none}
+.bar{display:flex;gap:4px;height:16px;margin:10px 0 7px;transform:skewX(-14deg)}.bar i{flex:1;border-radius:3px;background:#ffffff1f}.bar i.f{background:currentColor;box-shadow:0 0 12px color-mix(in srgb,currentColor 60%,#0000)}.bar i.end{box-shadow:inset 0 0 0 2px var(--end)}.bar i.f.end{background:var(--end)}
+.bar.long{background:#ffffff1f;border-radius:3px;overflow:hidden}.bar.long i{flex:none;background:currentColor}
 .hit{color:var(--hit)}.good{color:var(--good)}.bad{color:var(--mid)}.miss{color:var(--miss)}.wait{color:var(--dim)}
 small{color:var(--dim);font-size:14px}.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--miss);margin-right:6px;animation:p 1.4s infinite}
 .pop{animation:pop .7s}@keyframes p{50%{opacity:.25}}@keyframes pop{35%{transform:scale(1.45)}}
@@ -49,7 +55,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const STATS = {
   'basketball/nba': {PTS:['points',['|PTS']],REB:['rebounds',['|REB']],AST:['assists',['|AST']],TPM:['threes',['|3PT']],PRA:['points + rebounds + assists',['|PTS','|REB','|AST']],PR:['points + rebounds',['|PTS','|REB']],PA:['points + assists',['|PTS','|AST']],RA:['rebounds + assists',['|REB','|AST']],STL:['steals',['|STL']],BLK:['blocks',['|BLK']]},
   'football/nfl': {PY:['passing yards',['passing|YDS'],1],CMP:['completions',['passing|C/ATT']],PTD:['passing touchdowns',['passing|TD']],INT:['interceptions thrown',['passing|INT']],RY:['rushing yards',['rushing|YDS'],1],CAR:['carries',['rushing|CAR']],REC:['receptions',['receiving|REC']],CY:['receiving yards',['receiving|YDS'],1],RRY:['rushing + receiving yards',['rushing|YDS','receiving|YDS'],1],LNG:['longest reception',['receiving|LONG']],TD:['touchdowns (rush or catch)',['rushing|TD','receiving|TD']]}};
-let P = [], draft = [], games = {};
+let P = [], draft = [], games = {}, shown = '';
 const was = {};   // last number shown per leg, so a change can pop
 try { P = JSON.parse(localStorage.parlays) } catch {}
 const store = () => { try { localStorage.parlays = JSON.stringify(P) } catch { $('msg').textContent = 'This browser will not save your parlays after you close the page.' } };
@@ -109,9 +115,18 @@ function grade(l, s) {
 const parts = l => l.who === '@TOTAL' ? ['Game total', `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line}`] : l.who[0] === '@' ? [l.who.slice(1), l.line ? (l.line > 0 ? '+' : '') + l.line : 'to win']
   : [l.who, `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line} ${STATS[l.lg][l.stat][0]}`];
 const label = l => parts(l).join(' ');
-// jersey number from the box score, '' until ESPN lists the player
-const jersey = (l, s) => (s?.boxscore?.players || []).flatMap(t => t.statistics.flatMap(c => c.athletes)).find(a => a.athlete.displayName === l.who)?.athlete.jersey ?? '';
-if (jersey({who: 'A'}, {boxscore: {players: [{statistics: [{athletes: [{athlete: {displayName: 'A', jersey: '0'}}]}]}]}}) !== '0' || jersey({who: 'A'}) !== '') throw Error('jersey self-check failed');
+// photo, jersey number and team from the box score, {} until ESPN lists the player
+const card = (l, s) => { for (const t of s?.boxscore?.players || []) for (const c of t.statistics) for (const a of c.athletes) if (a.athlete.displayName === l.who) return {no: a.athlete.jersey, img: a.athlete.headshot?.href, color: t.team?.color}; return {} };
+const hex = c => /^[0-9a-f]{6}$/i.test(c || '') ? '#' + c : '#4a3527';
+const img = (u, cls = '') => u ? `<img src="${esc(u)}" class="${cls}" alt="" onerror="this.remove()">` : '';
+const logo = t => (t.logos?.find(x => x.rel?.includes('dark')) || t.logos?.[0])?.href;
+// one block per rebound, assist or point; the last block is the one that decides the leg (green for an OVER, red for an UNDER)
+function bar(l, r) { const n = Math.floor(l.line) + 1;
+  if (n > 24) return `<div class="bar long ${r.cls}"><i style="width:${Math.max(0, Math.min(100, r.now / n * 100))}%"></i></div>`;
+  return `<div class="bar ${r.cls}" style="--end:var(--${l.side === 'O' ? 'hit' : 'miss'})">${Array.from({length: n}, (_, i) => `<i class="${i < r.now ? 'f' : ''}${i === n - 1 ? ' end' : ''}"></i>`).join('')}</div>` }
+if ((bar({line: 3.5, side: 'U'}, {now: 2}).match(/"f"/g) || []).length !== 2 || card({who: 'A'}).no !== undefined || hex('x;y') !== '#4a3527') throw Error('card self-check failed');
+function board(s) { const c = s.header.competitions[0], t = [...c.competitors].sort((a, b) => (a.homeAway === 'home') - (b.homeAway === 'home')), st = c.status.type;
+  return `<div class="game">${t.map((x, i) => (i ? `<p class="${st.state === 'in' ? 'on' : ''}">${esc(st.state === 'pre' ? when(c.date) : st.shortDetail || '')}</p>` : '') + `<div class="tm">${img(logo(x.team))}<small>${esc(x.team.abbreviation)}</small>${st.state === 'pre' ? '' : esc(x.score)}</div>`).join('')}</div>` }
 
 // self-check: over locks early, under loses early, yards never lock early, push, spread, did not play
 { const box = (lab, v, name = '') => ({players: [{statistics: [{name, labels: lab, athletes: [{athlete: {displayName: 'A'}, stats: v}]}]}]});
@@ -129,17 +144,23 @@ const get = async u => { const r = await fetch(API + u); if (!r.ok) throw Error(
 async function refresh() {
   const seen = {}, all = P.flatMap(p => p.legs), ids = [...new Set(all.map(l => l.lg + '/summary?event=' + l.g))], G = {}; let bad = 0;
   await Promise.all(ids.map(async u => { try { G[u] = await get(u) } catch { bad++ } }));
-  $('list').innerHTML = P.map((p, i) => {
-    const R = p.legs.map(l => { const s = G[l.lg + '/summary?event=' + l.g]; try { return s ? {...grade(l, s), live: s.header.competitions[0].status.type.state === 'in'} : {cls: 'wait', now: null, text: 'No connection, retrying', game: ''} } catch { return {cls: 'wait', now: null, text: 'Could not read this leg', game: ''} } });
+  const html = P.map((p, i) => {
+    const S = p.legs.map(l => G[l.lg + '/summary?event=' + l.g]);
+    const R = p.legs.map((l, j) => { try { return S[j] ? {...grade(l, S[j])} : {cls: 'wait', now: null, text: 'No connection, retrying', game: ''} } catch { return {cls: 'wait', now: null, text: 'Could not read this leg', game: ''} } });
     const hit = R.filter(r => r.cls === 'hit').length, lost = R.some(r => r.cls === 'miss'), won = hit === R.length;
-    return `<section class="${lost ? 'lost' : won ? 'won' : ''}"><div class="top"><h2>${esc(p.name)}</h2><button class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
+    let last = null;
+    return [lost, `<section class="${lost ? 'lost' : won ? 'won' : ''}"><div class="top"><h2>${esc(p.name)}</h2><button class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
       <div class="seg">${R.map(r => `<i class="${r.cls}"></i>`).join('')}</div>
       <div class="state ${lost ? 'miss' : won ? 'hit' : 'good'}">${lost ? 'Lost' : won ? 'Winner!' : 'Still alive'}<small>${hit} of ${R.length} legs hit</small></div>` + p.legs.map((l, j) => {
-      const r = R[j], spread = l.who[0] === '@' && l.who !== '@TOTAL', [who, pick] = parts(l), no = jersey(l, G[l.lg + '/summary?event=' + l.g]), key = l.g + label(l), pop = key in was && r.now !== null && was[key] !== r.now;
+      const r = R[j], team = l.who[0] === '@', spread = team && l.who !== '@TOTAL', [who, pick] = parts(l), c = card(l, S[j]), key = l.g + label(l), pop = key in was && r.now !== null && was[key] !== r.now;
+      const side = spread ? S[j]?.header.competitions[0].competitors.find(t => t.team.abbreviation === who)?.team : null, top = S[j] && l.g !== last ? board(S[j]) : ''; last = l.g;
       if (r.now !== null) seen[key] = r.now;
-      return `<div class="leg"><div><div class="who">${esc(who)}${no === '' ? '' : ` <small>#${esc(no)}</small>`}</div><div class="pick">${esc(pick)}</div></div>
-        <div class="num ${r.cls}${pop ? ' pop' : ''}">${r.now === null ? '' : spread ? (r.now > 0 ? '+' : '') + r.now : `${r.now}<span> / ${esc(l.line)}</span>`}</div>
-        <div class="wide">${r.now === null || spread ? '' : `<div class="bar ${r.cls}"><i style="width:${Math.max(0, Math.min(100, r.now / Math.max(r.line, .5) * 100))}%"></i></div>`}<div class="${r.cls}">${esc(r.text)}</div><small class="${r.live ? 'on' : ''}">${esc(r.game)}</small></div></div>` }).join('') + '</section>' }).join('') || '<section><h2>No parlays yet</h2>Add one below.</section>';
+      return top + `<div class="leg${r.cls === 'miss' ? ' out' : ''}"><div class="pic" style="--team:${hex(c.color || side?.color)}">${c.no ? `<b aria-hidden="true">${esc(c.no)}</b>` : ''}${side ? img(logo(side), 'logo') : img(c.img)}</div>
+        <div><div class="who">${esc(who)}${c.no ? ` <small>#${esc(c.no)}</small>` : ''}</div><div class="pick">${esc(pick)}</div></div>
+        <div class="num ${r.cls}${pop ? ' pop' : ''}">${r.now === null ? '' : spread ? (r.now > 0 ? '+' : '') + r.now : `${r.now}<span>of ${esc(l.line)}</span>`}</div>
+        <div class="wide">${r.now === null || spread ? '' : bar(l, r)}<div class="${r.cls}">${esc(r.text)}</div></div></div>` }).join('') + '</section>'] })
+    .sort((a, b) => a[0] - b[0]).map(x => x[1]).join('') || '<section><h2>No parlays yet</h2>Add one below.</section>';   // lost ones go to the bottom
+  if (html !== shown) $('list').innerHTML = shown = html;   // unchanged = leave it alone, so photos don't flicker
   Object.assign(was, seen);
   $('msg').textContent = (bad ? 'Some games did not load. Trying again. ' : '') + 'Updated ' + new Date().toLocaleTimeString() + ', every 10 seconds. Stats from ESPN.';
 }
