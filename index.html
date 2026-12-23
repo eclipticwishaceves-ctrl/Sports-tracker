@@ -10,9 +10,10 @@ header>div{display:flex;justify-content:space-between;align-items:center;max-wid
 h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 #add{min-height:44px;padding:0 4px;color:var(--blue);font-weight:600}
+.acts{display:flex;align-items:center;gap:14px}#up{position:relative;display:grid;place-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--blue);color:#000;font-size:16px;font-weight:700;cursor:pointer;overflow:hidden}#up input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#up:focus-within{outline:3px solid #fff}#up.busy{opacity:.5;pointer-events:none}
 nav{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:auto}nav button{min-height:48px;font-weight:700;border-bottom:2px solid #0000}nav [aria-selected=true]{color:var(--blue);border-color:var(--blue)}
-main,form,#msg{max-width:640px;margin-inline:auto}main{padding:0 0 40px}
-#msg{margin-block:0;padding:12px 16px 0;color:var(--mid)}#msg:empty{display:none}
+main,form,#msg,#read{max-width:640px;margin-inline:auto}main{padding:0 0 40px}
+#msg,#read{margin-block:0;padding:12px 16px 0;color:var(--mid)}#msg:empty,#read:empty{display:none}#read{color:#fff}
 section{border-bottom:10px solid #101010}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:20px 16px 14px}
 h2{font-size:21px;line-height:1.2;font-weight:700;margin:0}.head p{margin:0;flex:none;color:var(--soft);font-weight:600}
@@ -20,13 +21,14 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin:0}.head p{margin:0;flex
 .tm{display:flex;align-items:center;gap:12px}.tm:last-child{flex-direction:row-reverse}.tm img{width:46px;height:46px;object-fit:contain}
 .tm div{text-align:center;font-size:14px;line-height:1.3}.tm b{display:block;font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .mid{text-align:center;font-size:17px;font-weight:700}.live::before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 2px 0;border-radius:50%;background:var(--blue)}
-.leg{border-top:1px solid var(--line)}.head+.leg,.game+.leg{border-top:0}.leg>button,.play{display:grid;grid-template-columns:76px minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;padding:16px;text-align:left}
-.pic{position:relative;width:76px;height:76px}.pic>div{height:100%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--team,#3a3f48) 45%,#000);display:grid;place-items:end center}.pic>div img{height:70px;width:97px;max-width:none;object-fit:cover;object-position:50% 0}.pic>div img.logo{width:50px;height:50px;object-fit:contain;margin-bottom:13px}.pic>img{position:absolute;right:-5px;bottom:-3px;width:30px;height:30px;object-fit:contain}
+.leg{border-top:1px solid var(--line)}.head+.leg,.game+.leg{border-top:0}.leg>button,.play{display:grid;grid-template-columns:88px minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;padding:16px;text-align:left}
+.pic{position:relative;width:88px;aspect-ratio:1}.pic>div{position:relative;height:100%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--team,#3a3f48) 78%,#000)}.pic>div img{position:absolute;left:50%;bottom:0;height:112%;max-width:none;transform:translateX(-50%)}.pic>div img.logo{height:66%;bottom:17%}.pic>img{position:absolute;right:-4px;bottom:-2px;width:34%;height:34%;padding:3px;border-radius:50%;background:#000;object-fit:contain}
 .who{font-size:19px;line-height:1.25;font-weight:700}.who small{color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}.pick{color:#d6d6d6}
 .num{font-size:36px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .wide{grid-column:1/-1;margin-top:14px}
-.bar{position:relative;height:6px;border-radius:3px;background:#2b2b2b;margin-bottom:28px}.bar i{display:block;height:100%;border-radius:3px;background:currentColor;transition:width .6s}.bar u{position:absolute;top:-5px;width:3px;height:16px;border-radius:2px;background:#fff;text-decoration:none}.bar u span{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:600;color:#fff}
-.say{font-size:15px;font-weight:600;padding-right:64px}.bar+.say{margin-top:-22px}
+.bar{position:relative;height:14px;margin:4px 0 36px}.track{position:relative;height:100%;border-radius:7px;background:#262626;overflow:hidden}.track>*{position:absolute;top:0;bottom:0;left:0}.track s{right:0;left:auto;background:currentColor;opacity:.3}.track em{background:currentColor;opacity:.35;transition:width .6s}.track i{background:currentColor;transition:width .6s}
+.bar u{position:absolute;top:-4px;width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:#fff;text-decoration:none}.bar u span{position:absolute;top:25px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:700;color:#fff}.bar>b{position:absolute;top:-4px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;border:5px solid currentColor;transition:left .6s}
+.say{font-size:15px;font-weight:600;padding-right:64px}
 .hit{color:var(--hit)}.good{color:var(--good)}.bad{color:var(--mid)}.miss{color:var(--miss)}.wait{color:var(--soft)}
 .play{border-bottom:1px solid var(--line);align-items:start}.play .when{color:var(--soft);font-size:15px}.play .when b{color:var(--blue)}.play .what{font-size:18px;line-height:1.3;font-weight:700;margin:2px 0}.play .leg-line{font-size:15px}
 .more{padding:0 16px 18px}.more p{margin:0 0 10px;font-weight:600}.more table{width:100%;border-collapse:collapse;text-align:center;border-block:1px solid var(--line);font-variant-numeric:tabular-nums}.more caption{text-align:left;padding:6px 0;color:var(--soft);text-transform:capitalize}.more th{padding-top:10px;font-size:14px;font-weight:500;color:var(--soft)}.more td{padding-bottom:10px;font-size:19px;font-weight:700}
@@ -35,8 +37,9 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin:0}.head p{margin:0;flex
 .pick-game,.only{display:flex;gap:22px;overflow-x:auto;padding:0 16px;border-bottom:1px solid var(--line);scrollbar-width:none}.pick-game button{flex:none;display:grid;grid-template-columns:auto auto auto;gap:0 7px;align-items:center;padding:10px 0 8px;font-weight:700;border-bottom:2px solid #0000}.pick-game small{grid-column:1/-1;font-size:14px;color:var(--soft);font-weight:500}.pick-game img{width:22px;height:22px;object-fit:contain}.pick-game [aria-pressed=true]{border-color:var(--blue)}
 .only button{min-height:46px;color:var(--soft);font-weight:600}.only [aria-pressed=true]{color:var(--blue)}.only+.game,.pick-game+.game{border-top:0}
 .squad{border-bottom:10px solid #101010}.squad h2{display:flex;align-items:center;gap:10px;padding:20px 16px 4px}.squad h2 img{width:32px;height:32px;object-fit:contain}.squad h3{margin:0;padding:8px 16px 10px;font-size:15px;font-weight:600;color:var(--soft)}
-.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 12px 18px;text-align:center;font-size:14px;line-height:1.2}.five .pic{width:60px;height:60px;margin:0 auto 7px}.five .pic>div img{height:56px;width:77px}.five b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.five span{color:var(--soft)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 12px 18px;text-align:center;font-size:14px;line-height:1.2}.five .pic{width:100%;max-width:92px;margin:0 auto 7px}.five b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.five span{color:var(--soft)}
 .box{overflow-x:auto;border-top:1px solid var(--line)}.box table{border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100%}.box th,.box td{padding:12px 9px;text-align:right;border-bottom:1px solid var(--line)}.box thead th{font-size:14px;font-weight:500;color:var(--soft)}.box th:first-child{position:sticky;left:0;background:#000;text-align:left;padding-left:16px;font-weight:600;max-width:172px;overflow:hidden;text-overflow:ellipsis}.box .mine th{color:var(--blue)}.box .on th::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 2px 7px;border-radius:50%;background:var(--hit)}
+.sides{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}.sides button{min-height:48px;font-size:18px;font-weight:700;border-bottom:2px solid #0000}.sides [aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
 .none{padding:56px 16px;text-align:center;color:var(--soft)}
 form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 12px;padding:16px}form[hidden]{display:none}
 form p,#draft{grid-column:1/-1}form p{margin:0;color:var(--soft);font-size:14px}label{font-size:14px;color:var(--soft)}
@@ -45,12 +48,13 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 #draft div{display:flex;justify-content:space-between;align-items:center;min-height:44px}#draft button{color:var(--soft);min-height:44px}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:500px;margin:auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;border-radius:10px;background:#fff;color:#000}#undo[hidden]{display:none}#undo button{min-height:44px;font-weight:700;color:#0b62d0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.bar *{transition:none!important}}
 </style></head><body>
-<header><div><h1>My parlays</h1><button id="add" type="button" aria-expanded="false" aria-controls="f">Add parlay</button></div>
-<nav role="tablist"><button type="button" role="tab" data-tab="0" aria-selected="true">Active</button><button type="button" role="tab" data-tab="2" aria-selected="false">Feed</button><button type="button" role="tab" data-tab="3" aria-selected="false">Players</button><button type="button" role="tab" data-tab="1" aria-selected="false">Settled</button></nav></header>
-<p id="msg" role="status"></p>
+<header><div><h1>My parlays</h1><div class="acts"><button id="add" type="button" aria-expanded="false" aria-controls="f">Add</button><label id="up">Upload photo<input id="photo" type="file" accept="image/*" multiple></label></div></div>
+<nav role="tablist"><button type="button" role="tab" data-tab="0" aria-selected="true">Active</button><button type="button" role="tab" data-tab="1" aria-selected="false">Settled</button><button type="button" role="tab" data-tab="2" aria-selected="false">Game</button><button type="button" role="tab" data-tab="3" aria-selected="false">Players</button></nav></header>
+<p id="msg" role="status"></p><p id="read" role="status"></p>
 <form id="f" hidden>
+<div id="draft"></div>
 <label>League<select id="lg"><option value="basketball/nba">NBA</option><option value="football/nfl">NFL</option></select></label>
 <label>Game<select id="g"></select></label>
 <label>Player or team<select id="who"></select></label>
@@ -58,7 +62,6 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 <label>Side<select id="side"><option value="O">OVER</option><option value="U">UNDER</option></select></label>
 <label>Line<input id="line" type="number" step="0.5" inputmode="text" required placeholder="19.5"></label>
 <button>Add leg</button><button type="button" id="save">Save parlay</button>
-<div id="draft"></div>
 <p>For a team, the line is the spread (0 means just win) and the side is ignored. "Any touchdown" is OVER 0.5.</p></form>
 <main id="list"></main>
 <div id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
@@ -123,7 +126,7 @@ function grade(l, s) {
   const room = Math.floor(line) - now, need = Math.floor(line) + 1 - now;
   const text = past ? (over ? 'Over the line now' : 'Over the line now, needs to drop back') : over ? `Needs ${need} more` : `Can add ${room} more`;
   const ok = past ? over : pace === null ? true : over ? pace > line : pace < line;
-  return {game, now, line, cls: ok ? 'good' : 'bad', text: text + (pace === null ? '' : ` · on pace for ${pace.toFixed(1)}`)};
+  return {game, now, line, pace, cls: ok ? 'good' : 'bad', text: text + (pace === null ? '' : ` · on pace for ${pace.toFixed(1)}`)};
 }
 const parts = l => l.who === '@TOTAL' ? ['Game total', `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line}`] : l.who[0] === '@' ? [l.who.slice(1), l.line ? (l.line > 0 ? '+' : '') + l.line : 'to win']
   : [l.who, `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line} ${STATS[l.lg][l.stat][0]}`];
@@ -133,9 +136,9 @@ const card = (l, s) => { for (const t of s?.boxscore?.players || []) for (const 
 const hex = c => /^[0-9a-f]{6}$/i.test(c || '') ? '#' + c : '#3a3f48';
 const img = (u, cls = '') => u ? `<img src="${esc(u)}" class="${cls}" alt="" onerror="this.remove()">` : '';
 const logo = t => (t.logos?.find(x => x.rel?.includes('dark')) || t.logos?.[0])?.href;
-// fill to where he is now, white mark at the line
-function bar(l, r) { const top = Math.max(l.line * 1.25, r.now, 1), at = v => Math.max(0, Math.min(100, v / top * 100));
-  return `<div class="bar ${r.cls}"><i style="width:${at(r.now)}%"></i><u style="left:calc(${at(l.line)}% - 1px)"><span>${esc(l.line)}</span></u></div>` }
+// solid = now, faded = where he is on pace to finish, tinted end = past the line (green is good for an OVER, red is bad for an UNDER)
+function bar(l, r) { const top = Math.max(l.line * 1.4, r.now * 1.08, Math.min(r.pace || 0, l.line * 2) * 1.05, 1), at = v => Math.max(0, Math.min(100, v / top * 100));
+  return `<div class="bar ${r.cls}"><div class="track"><s class="${l.side === 'O' ? 'hit' : 'miss'}" style="left:${at(l.line)}%"></s><em style="width:${at(Math.max(r.pace || 0, r.now))}%"></em><i style="width:${at(r.now)}%"></i></div><u style="left:${at(l.line)}%"><span>${esc(l.line)}</span></u><b style="left:${at(r.now)}%"></b></div>` }
 // what opens when a leg is tapped: tonight's stat line, on the court or not, and his last plays
 function more(l, s) {
   const c = card(l, s), rows = []; if (!c.id) return `<div class="more">${l.who[0] === '@' ? 'Follow the score above.' : 'His stats show up here once he plays.'}</div>`;
@@ -144,7 +147,7 @@ function more(l, s) {
   const live = s.header.competitions[0].status.type.state === 'in';
   return `<div class="more">${live && nba ? `<p class="${c.a.active ? 'hit' : 'wait'}">${c.a.active ? 'On the court' : 'On the bench'}</p>` : ''}` + rows.map(([n, v]) => { v = v.filter(x => !want || want.includes(x[0])).slice(0, 7); return `<table>${nba ? '' : `<caption>${esc((n || '').replace(/([A-Z])/g, ' $1'))}</caption>`}<tr>${v.map(x => `<th>${esc(x[0])}</th>`).join('')}</tr><tr>${v.map(x => `<td>${esc(x[1])}</td>`).join('')}</tr></table>` }).join('') +
     (mine.length ? `<ul>${mine.slice(-3).reverse().map(p => `<li><b>Q${esc(p.period.number)} ${esc(p.clock.displayValue)}</b>${esc(p.text)}</li>`).join('')}</ul>` : '') + '</div>' }
-if (!bar({line: 4}, {now: 2}).includes('width:40%') || !bar({line: 4}, {now: 2}).includes('80%') || card({who: 'A'}).no !== undefined || hex('x;y') !== '#3a3f48') throw Error('card self-check failed');
+if (!bar({line: 5}, {now: 3.5}).includes('width:50%') || !bar({line: 5}, {now: 3.5, pace: 7}).includes('width:95.2') || card({who: 'A'}).no !== undefined || hex('x;y') !== '#3a3f48') throw Error('card self-check failed');
 function board(s) { const c = s.header.competitions[0], t = [...c.competitors].sort((a, b) => (a.homeAway === 'home') - (b.homeAway === 'home')), st = c.status.type;
   const team = x => `<div class="tm">${img(logo(x.team))}<div>${st.state === 'pre' ? '' : `<b>${esc(x.score)}</b>`}${esc(x.team.name || x.team.abbreviation)}</div></div>`;
   return `<div class="game">${team(t[0])}<div class="mid"><span class="${st.state === 'in' ? 'live' : ''}">${esc(st.state === 'pre' ? when(c.date) : (st.shortDetail || '').replace(' - ', ' '))}</span></div>${team(t[1])}</div>` }
@@ -163,8 +166,8 @@ const face = (c, team) => `<div class="pic" style="--team:${hex(c.color || team?
   if (p.length !== 2 || p[0].name !== '2-leg 3x' || p[0].legs[0].who !== 'A B Jr.' || p[0].legs[1].line !== -3.5 || bad.length !== 3) throw Error('link self-check failed'); }
 
 const get = async u => { const r = await fetch(API + u); if (!r.ok) throw Error('ESPN ' + r.status); return r.json() };
-const open = new Set(), ICON = {hit: 'M1 6l4 4 6-8', miss: 'M2 2l8 8M10 2l-8 8'}; let G = {}, tab = 0;   // legs tapped open, latest game data, tab: 0 Active, 1 Settled, 2 Feed, 3 Players
-let game = '', mine = false;   // game picked in Feed and Players, only my players
+const open = new Set(), ICON = {hit: 'M1 6l4 4 6-8', miss: 'M2 2l8 8M10 2l-8 8'}; let G = {}, tab = 0;   // legs tapped open, latest game data, tab: 0 Active, 1 Settled, 2 Game, 3 Players
+let game = '', mine = false, side = {};   // game picked in Game and Players, only my players, team picked per game
 // change only what is different, so photos never flicker and bars slide
 function morph(a, b) {
   if (a.nodeName !== b.nodeName) return a.replaceWith(b);
@@ -180,7 +183,7 @@ async function refresh() {
   G = N; draw(); $('msg').textContent = bad ? 'Some games did not load. Trying again.' : '';   // only speaks up when something is wrong
 }
 const state = s => s.header.competitions[0].status.type.state;
-// the game shown in Feed and Players: the one picked, else the first live one
+// the game shown in Game and Players: the one picked, else the first live one
 function pickGame() {
   const ids = Object.keys(G).sort((a, b) => (state(G[b]) === 'in') - (state(G[a]) === 'in')); if (!G[game]) game = ids[0] || '';
   return ids.length < 2 ? '' : `<div class="pick-game">${ids.map(u => { const c = G[u].header.competitions[0], [h, a] = [...c.competitors].sort((x, y) => (y.homeAway === 'home') - (x.homeAway === 'home'));
@@ -204,7 +207,8 @@ function feed() {
 function players() {
   const top = pickGame(), s = G[game]; if (!s) return '';
   const nba = game.includes('nba'), my = new Set(legsIn(game).map(l => l.who)), live = state(s) === 'in';
-  return top + board(s) + ((s.boxscore?.players || []).map(t => {
+  const both = s.boxscore?.players || [], order = [...s.header.competitions[0].competitors].sort((a, b) => (a.homeAway === 'home') - (b.homeAway === 'home')).map(c => c.team.abbreviation), at = order.includes(side[game]) ? side[game] : order[0];
+  return top + board(s) + (both.length ? `<div class="sides">${order.map(x => `<button type="button" data-side="${esc(x)}" aria-pressed="${x === at}">${esc(x)}</button>`).join('')}</div>` : '') + (both.filter(t => t.team.abbreviation === at).map(t => {
     const table = k => { const cols = (nba ? ['MIN', 'PTS', 'REB', 'AST', '3PT', 'FG', 'FT', 'STL', 'BLK', 'TO', 'PF', '+/-'] : k.labels).map(x => [x, k.labels.indexOf(x)]).filter(x => x[1] >= 0), rows = k.athletes.filter(a => a.stats?.length); if (nba && live) rows.sort((a, b) => !!b.active - !!a.active);
       return rows.length ? `${nba ? '<h3>All players</h3>' : `<h3>${esc(k.name[0].toUpperCase() + k.name.slice(1).replace(/([A-Z])/g, ' $1').toLowerCase())}</h3>`}<div class="box" tabindex="0"><table><thead><tr><th>Player</th>${cols.map(x => `<th>${esc(x[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(a => `<tr class="${my.has(a.athlete.displayName) ? 'mine ' : ''}${nba && live && a.active ? 'on' : ''}"><th>${esc(a.athlete.shortName || a.athlete.displayName)}</th>${cols.map(x => `<td>${esc(a.stats[x[1]])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '' };
     const k0 = t.statistics[0], on = nba && live ? k0.athletes.filter(a => a.active && a.stats?.length) : [], at = x => k0.labels.indexOf(x);
@@ -223,8 +227,8 @@ function draw() {
         <div class="num ${r.cls}">${r.now === null ? '' : (spread && r.now > 0 ? '+' : '') + r.now}</div>
         <div class="wide">${r.now === null || spread ? '' : bar(l, r)}<div class="say ${r.cls}">${esc(r.text.replace(' · ', ', ').replace('HIT', 'Hit').replace('MISSED', 'Missed'))}</div></div></button>${up && S[j] ? more(l, S[j]) : ''}</div>` }).join('') + `<button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></section>`;
     return [done ? 1 : 0, html] });
-  document.querySelectorAll('[data-tab]').forEach(b => { const n = T.filter(t => t[0] === +b.dataset.tab).length; b.textContent = ['Active', 'Settled', 'Feed', 'Players'][b.dataset.tab] + (n ? ' ' + n : ''); b.setAttribute('aria-selected', +b.dataset.tab === tab) });
-  const next = $('list').cloneNode(false); next.innerHTML = (tab === 2 ? feed() : tab === 3 ? players() : T.filter(t => t[0] === tab).map(t => t[1]).join('')) || `<p class="none">${['No active parlays. Tap Add parlay to track one.', 'Finished parlays show up here.', 'Add a parlay to follow its game here.', 'Add a parlay to see its players here.'][tab]}</p>`;
+  document.querySelectorAll('[data-tab]').forEach(b => { const n = T.filter(t => t[0] === +b.dataset.tab).length; b.textContent = ['Active', 'Settled', 'Game', 'Players'][b.dataset.tab] + (n ? ' ' + n : ''); b.setAttribute('aria-selected', +b.dataset.tab === tab) });
+  const next = $('list').cloneNode(false); next.innerHTML = (tab === 2 ? feed() : tab === 3 ? players() : T.filter(t => t[0] === tab).map(t => t[1]).join('')) || `<p class="none">${['No active parlays. Tap Upload photo and pick a FanDuel screenshot.', 'Finished parlays show up here.', 'Add a parlay to follow its game here.', 'Add a parlay to see its players here.'][tab]}</p>`;
   morph($('list'), next);
 }
 async function loop() { try { await refresh() } finally { setTimeout(loop, 10000) } }
@@ -247,14 +251,82 @@ $('f').onsubmit = e => { e.preventDefault(); if (!$('who').value || !$('g').valu
   draft.push({lg: $('lg').value, g: $('g').value, who: $('who').value, stat: $('stat').value, side: $('side').value, line: +$('line').value}); $('line').value = ''; showDraft() };
 $('draft').onclick = e => { const i = e.target.dataset.undo; if (i !== undefined) { draft.splice(i, 1); showDraft() } };
 $('save').onclick = () => { if (!draft.length) return; P.unshift({name: draft.length === 1 ? 'Single' : draft.length + '-leg', legs: draft}); draft = []; store(); showDraft(); form(false); tab = 0; refresh(); scrollTo(0, 0) };
+// ---- FanDuel screenshot to parlay. The photo is read on this device and never uploaded.
+const plain = x => x.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase();
+function gap(a, b) { let d = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let q = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, q + (a[i - 1] !== b[j - 1])); q = t } } return d[b.length] }
+const near = (name, list, key = x => x) => { const n = plain(name), best = list.map(x => [gap(n, plain(key(x))) / Math.max(n.length, 1), x]).sort((a, b) => a[0] - b[0])[0]; return best && best[0] <= .25 ? best[1] : null };
+function statOf(t, nfl) { t = t.toUpperCase(); const has = x => x.test(t);
+  if (nfl) return has(/LONGEST/) ? 'LNG' : has(/INTERCEPT/) ? 'INT' : has(/COMPLETION/) ? 'CMP' : has(/RUSH/) && has(/REC/) ? 'RRY' : has(/PASS/) ? has(/TOUCHDOWN|TD/) ? 'PTD' : has(/Y(AR)?DS?/) ? 'PY' : null : has(/ATTEMPT|CARR/) ? 'CAR' : has(/RUSH/) && has(/Y(AR)?DS?/) ? 'RY' : has(/RECEPTION/) ? 'REC' : has(/RECEIV/) && has(/Y(AR)?DS?/) ? 'CY' : has(/TOUCHDOWN|\bTDS?\b/) ? 'TD' : null;
+  if (has(/3.{0,2}P(OIN)?T|THREE/)) return 'TPM';
+  const k = (has(/POINT|PTS/) ? 'P' : '') + (has(/REB/) ? 'R' : '') + (has(/ASS?IST|AST/) ? 'A' : '');
+  return {P: 'PTS', R: 'REB', A: 'AST', PRA: 'PRA', PR: 'PR', PA: 'PA', RA: 'RA'}[k] || (has(/STEAL/) ? 'STL' : has(/BLOCK/) ? 'BLK' : null) }
+// text of one screenshot to [{want, pays, legs: [{name, line, side, stat, game}]}]: a name with a number, YES or NO with the stat under it, then the game
+function slips(text) {
+  const out = [{legs: []}]; let last = null;
+  for (const row of text.split('\n').map(x => x.trim()).filter(Boolean)) {
+    const cur = out[out.length - 1], head = row.match(/(\d+)\s*Leg\b/i), pays = row.match(/(\d+\.\d\d)\s*x\b/i), pick = row.match(/^(.*?[A-Za-z][A-Za-z.'’-]+)\s+(\d+(?:[.,]\d)?)\s*\+?$/), yn = row.match(/\b(YES|N[O0])\b\W*(.+)/), at = row.match(/([A-Z][A-Za-z0-9. ]+?)\s*(?:@|©|®|\(@\)| at )\s*([A-Z][A-Za-z0-9. ]+)/);
+    if (head) { out.push({want: +head[1], pays: pays?.[1], legs: []}); last = null }
+    else if (yn && last) { cur.legs.push({...last, side: yn[1] === 'YES' ? 'O' : 'U', stat: yn[2]}); last = null }
+    else if (at) { for (const l of cur.legs) l.game ??= [at[1], at[2]]; last = null }
+    else if (pick) last = {name: pick[1], line: +pick[2].replace(',', '.')};
+  }
+  return out.filter(x => x.legs.length);
+}
+{ const t = slips("3 Leg Same Game Combo 3.03x\nRJ Barrett 19.5+, Jamal Shead 7.5+\nO RJ Barrett 19.5+\nNO - POINTS\nJamal Shead 7.5+\nYES · ASSIST\nToronto Raptors @ Washington Wizards 4:12PM PT\n4 Leg Multi-Game Combo 4.52x\nBrandin P 5.5+");
+  if (t.length !== 1 || t[0].want !== 3 || t[0].pays !== '3.03' || t[0].legs.map(l => l.line + l.side + statOf(l.stat)).join() !== '19.5UPTS,7.5OAST' || !t[0].legs[0].game[1].startsWith('Washington') || statOf('3 POINTERS MADE') !== 'TPM' || near('O RJ Barett', ['RJ Barrett', 'Scottie Barnes']) !== 'RJ Barrett' || near('Zed', ['RJ Barrett'])) throw Error('photo self-check failed') }
+const once = {}, cached = u => once[u] ??= get(u).catch(e => { delete once[u]; throw e });
+const teamsOf = x => [...(x.standings?.entries || []).map(e => e.team), ...(x.children || []).flatMap(teamsOf)];   // from the standings: ESPN blocks web pages from its plain team list
+// the two team names on the slip to an ESPN game: of all their games this season, the one closest to right now
+async function findGame([a, b]) {
+  for (const lg of Object.keys(STATS)) {
+    const all = teamsOf(await cached('../../../v2/sports/' + lg + '/standings')), hit = n => all.find(t => plain(n).includes(plain(t.displayName))) || near(n.replace(/\s*\d.*$/, ''), all, t => t.displayName), A = hit(a), B = hit(b);
+    if (!A || !B) continue;
+    const ev = (await cached(`${lg}/teams/${A.id}/schedule`)).events.filter(e => e.competitions[0].competitors.some(c => c.team.id === B.id)).sort((x, y) => Math.abs(new Date(x.date) - Date.now()) - Math.abs(new Date(y.date) - Date.now()))[0];
+    if (!ev) return null;
+    const names = (await Promise.all([A, B].map(t => cached(`${lg}/teams/${t.id}/roster`)))).flatMap(x => x.athletes.flatMap(y => y.items || [y]).map(y => y.displayName));
+    return {lg, g: String(ev.id), names };
+  }
+  return null;
+}
+async function toLeg(x) {
+  const m = x.game && await findGame(x.game); if (!m) return null;
+  const who = near(x.name.replace(/^\W*(?:[OoQ0©®]\W*)?\s+/, ''), m.names) || near(x.name, m.names), stat = statOf(x.stat, m.lg.includes('nfl'));
+  return who && stat ? {lg: m.lg, g: m.g, who, stat, side: x.side, line: Number.isInteger(x.line) ? x.line - .5 : x.line} : null;   // "20+" means 20 counts, so the line is 19.5
+}
+// white text on black reads badly: flip it, and make small photos bigger
+async function clean(file) {
+  const b = await createImageBitmap(file), k = Math.min(3, Math.max(1, 1400 / b.width)), c = document.createElement('canvas'); c.width = b.width * k; c.height = b.height * k;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data; let sum = 0; for (let i = 0; i < a.length; i += 4) sum += a[i] = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11;
+  const dark = sum / (a.length / 4) < 128; for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = dark ? 255 - a[i] : a[i]; x.putImageData(d, 0, 0); return c;
+}
+let ocr;
+const reader = () => ocr ??= new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; t.integrity = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F'; t.crossOrigin = 'anonymous'; t.onload = ok; t.onerror = no; document.head.append(t) }).then(() => Tesseract.createWorker('eng')).catch(e => { ocr = null; throw e });
+const sig = p => p.legs.map(l => [l.g, l.who, l.stat, l.side, l.line].join()).sort().join('/');
+$('photo').onchange = async e => {
+  const files = [...e.target.files], say = t => $('read').textContent = t; e.target.value = ''; if (!files.length) return;
+  $('up').classList.add('busy'); say('Reading your photo...'); let added = 0, dupes = 0, odd = [], seenAny = false;
+  try {
+    const w = await reader();
+    for (const f of files) for (const s of slips((await w.recognize(await clean(f))).data.text)) {
+      seenAny = true; const legs = (await Promise.all(s.legs.map(toLeg))).filter(Boolean), p = {name: `${legs.length}-leg${s.pays ? ' ' + s.pays + 'x' : ''}`, legs};
+      if (s.want === legs.length && s.legs.every(l => !Number.isInteger(l.line))) { if (P.some(q => sig(q) === sig(p))) dupes++; else { P.unshift(p); added++ } }
+      else { for (const l of legs) if (!draft.some(d => sig({legs: [d]}) === sig({legs: [l]}))) draft.push(l); odd.push(`${legs.length} of ${s.want || s.legs.length}`) }   // cut off or unsure: the user checks it first
+    }
+    store(); showDraft(); if (added) { tab = 0; scrollTo(0, 0) } if (odd.length) form(true);
+    say(!seenAny ? 'No parlay found in that photo. Open the bet in FanDuel so every leg and the game show, then screenshot it.' : [added ? `Added ${added} ${added === 1 ? 'parlay' : 'parlays'}.` : '', dupes ? `${dupes === 1 ? 'That parlay is' : dupes + ' of those are'} already here.` : '', odd.length ? `Got ${odd.join(' and ')} legs. Check the list below, then add what is missing or save it.` : ''].filter(Boolean).join(' '));
+  } catch { say('The photo could not be read. Check your connection and try again.') }
+  $('up').classList.remove('busy'); refresh(); if (!odd.length) setTimeout(() => say(''), 8000);
+};
 let undo = null, hide;
 function tear(i) { const [p] = P.splice(i, 1); undo = [i, p]; store(); draw(); $('undo').firstElementChild.textContent = p.name + ' removed'; $('undo').hidden = false; clearTimeout(hide); hide = setTimeout(() => $('undo').hidden = true, 7000) }
 $('undo').lastElementChild.onclick = () => { if (undo) P.splice(undo[0], 0, undo[1]); undo = null; $('undo').hidden = true; store(); draw() };
-$('list').onclick = e => { const g = e.target.closest('[data-game]'), m = e.target.closest('[data-mine]'); if (g) { game = g.dataset.game; return draw() } if (m) { mine = m.dataset.mine === '1'; return draw() }
+$('list').onclick = e => { const sd = e.target.closest('[data-side]'); if (sd) { side[game] = sd.dataset.side; return draw() }
+  const g = e.target.closest('[data-game]'), m = e.target.closest('[data-mine]'); if (g) { game = g.dataset.game; return draw() } if (m) { mine = m.dataset.mine === '1'; return draw() }
   const d = e.target.closest('[data-del]'), b = e.target.closest('[data-leg]');
   if (d) tear(+d.dataset.del); else if (b) { const [i, j] = b.dataset.leg.split('/'), k = P[i].name + P[i].legs[j].g + label(P[i].legs[j]); open.has(k) ? open.delete(k) : open.add(k); draw() } };
 document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t !== undefined) { tab = +t; draw(); scrollTo(0, 0) } };
-const form = on => { $('f').hidden = !on; $('add').textContent = on ? 'Close' : 'Add parlay'; $('add').setAttribute('aria-expanded', on) };
+const form = on => { $('f').hidden = !on; $('add').textContent = on ? 'Close' : 'Add'; $('add').setAttribute('aria-expanded', on) };
 $('add').onclick = () => { form($('f').hidden); scrollTo(0, 0) };
 const again = () => pull().then(refresh);
 addEventListener('hashchange', again); addEventListener('visibilitychange', () => document.hidden || again());
