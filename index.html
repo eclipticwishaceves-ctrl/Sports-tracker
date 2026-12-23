@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><title>Parlay tracker</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-title" content="Vantage"><title>Vantage</title>
 <style>
 /* flat black feed: thin lines, one blue, the phone's own font, no boxes */
 :root{color-scheme:dark;--card:#141414;--line:#242424;--soft:#949494;--hit:#35c759;--good:#1d95ee;--mid:#ffb020;--miss:#ff4d4d;--blue:#1d95ee}
@@ -7,7 +7,7 @@
 body{margin:0;background:#000;color:#fff;font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:4;background:#000;padding:env(safe-area-inset-top) 0 0;border-bottom:1px solid var(--line)}
 header>div{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:auto;padding:14px 16px 4px}
-h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}#home{font:inherit;letter-spacing:inherit;color:inherit;min-height:44px;padding:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 #add{min-height:44px;padding:0 4px;color:var(--blue);font-weight:600}
 .acts{display:flex;align-items:center;gap:14px}.pill{display:flex;align-items:center;border-radius:20px;background:var(--blue)}#info{width:40px;height:40px;display:grid;place-items:center}#info span{width:20px;height:20px;border:2px solid #000;border-radius:50%;color:#000;font:700 13px/16px Georgia,serif;text-align:center}
@@ -50,10 +50,10 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 #draft div{display:flex;justify-content:space-between;align-items:center;min-height:44px}#draft div{gap:12px;border-bottom:1px solid var(--line)}#draft button{width:auto;flex:none;border:0;min-height:48px}h1,#up,#add{white-space:nowrap}
 #undo{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:500px;margin:auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;border-radius:10px;background:#fff;color:#000}#undo[hidden]{display:none}#undo button{min-height:44px;font-weight:700;color:#0b62d0}
 :focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
-@media(max-width:400px){h1{font-size:21px}.acts{gap:10px}#up{padding-left:14px}}
+@media(max-width:400px){h1{font-size:24px}.acts{gap:10px}#up{padding-left:14px}}
 @media(prefers-reduced-motion:reduce){.bar *{transition:none!important}}
 </style></head><body>
-<header><div><h1>My parlays</h1><div class="acts"><button id="add" type="button" aria-expanded="false" aria-controls="f">Add</button><div class="pill"><label id="up">Upload photo<input id="photo" type="file" accept="image/*" multiple></label><button id="info" type="button" aria-label="What does Upload photo do?"><span>i</span></button></div></div></div>
+<header><div><h1><button id="home" type="button" aria-label="Vantage, go to active bets">Vantage</button></h1><div class="acts"><button id="add" type="button" aria-expanded="false" aria-controls="f">Add</button><div class="pill"><label id="up">Upload photo<input id="photo" type="file" accept="image/*" multiple></label><button id="info" type="button" aria-label="What does Upload photo do?"><span>i</span></button></div></div></div>
 <nav role="tablist"><button type="button" role="tab" data-tab="0" aria-selected="true">Active</button><button type="button" role="tab" data-tab="1" aria-selected="false">Settled</button><button type="button" role="tab" data-tab="2" aria-selected="false">Game</button><button type="button" role="tab" data-tab="3" aria-selected="false">Players</button></nav></header>
 <p id="msg" role="status"></p><p id="read" role="status"></p>
 <form id="f" hidden>
@@ -365,6 +365,7 @@ $('list').onclick = e => { const sd = e.target.closest('[data-side]'); if (sd) {
   const g = e.target.closest('[data-game]'), m = e.target.closest('[data-mine]'); if (g) { game = g.dataset.game; return draw() } if (m) { mine = m.dataset.mine === '1'; return draw() }
   const d = e.target.closest('[data-del]'), b = e.target.closest('[data-leg]');
   if (d) tear(+d.dataset.del); else if (b) { const [i, j] = b.dataset.leg.split('/'), k = P[i].name + P[i].legs[j].g + label(P[i].legs[j]); open.has(k) ? open.delete(k) : open.add(k); draw() } };
+$('home').onclick = () => { tab = 0; draw(); scrollTo(0, 0) };
 document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t !== undefined) { tab = +t; draw(); scrollTo(0, 0) } };
 const form = on => { $('f').hidden = !on; $('add').textContent = on ? 'Close' : 'Add'; $('add').setAttribute('aria-expanded', on) };
 $('add').onclick = () => { form($('f').hidden); scrollTo(0, 0) };
