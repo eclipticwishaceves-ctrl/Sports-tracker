@@ -7,10 +7,12 @@
 body{margin:0;background:#000;color:#fff;font:16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 header{position:sticky;top:0;z-index:4;background:#000;padding:env(safe-area-inset-top) 0 0;border-bottom:1px solid var(--line)}
 header>div{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:auto;padding:14px 16px 4px}
-h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
+h1{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 #add{min-height:44px;padding:0 4px;color:var(--blue);font-weight:600}
-.acts{display:flex;align-items:center;gap:14px}#up{position:relative;display:grid;place-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--blue);color:#000;font-size:16px;font-weight:700;cursor:pointer;overflow:hidden}#up input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#up:focus-within{outline:3px solid #fff}#up.busy{opacity:.5;pointer-events:none}
+.acts{display:flex;align-items:center;gap:10px}#info{width:36px;height:44px;margin-right:-8px;display:grid;place-items:center}#info span{width:24px;height:24px;border:2px solid var(--blue);border-radius:50%;color:var(--blue);font:700 15px/20px Georgia,serif;text-align:center}
+dialog{width:min(420px,calc(100% - 32px));padding:22px 20px 20px;border:1px solid #333;border-radius:16px;background:#141414;color:#fff}dialog::backdrop{background:#000b}dialog p{margin:10px 0 0;color:#d6d6d6}dialog ol{margin:12px 0 0;padding-left:22px}dialog li{padding:4px 0}dialog form{display:block;padding:18px 0 0}dialog form button{width:100%;background:var(--blue);color:#000}
+#up{position:relative;display:grid;place-items:center;min-height:40px;padding:0 14px;border-radius:20px;background:var(--blue);color:#000;font-size:16px;font-weight:700;cursor:pointer;overflow:hidden}#up input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#up:focus-within{outline:3px solid #fff}#up.busy{opacity:.5;pointer-events:none}
 nav{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:auto}nav button{min-height:48px;font-weight:700;border-bottom:2px solid #0000}nav [aria-selected=true]{color:var(--blue);border-color:var(--blue)}
 main,form,#msg,#read{max-width:640px;margin-inline:auto}main{padding:0 0 40px}
 #msg,#read{margin-block:0;padding:12px 16px 0;color:var(--mid)}#msg:empty,#read:empty{display:none}#read{color:#fff}
@@ -22,7 +24,7 @@ h2{font-size:21px;line-height:1.2;font-weight:700;margin:0}.head p{margin:0;flex
 .tm div{text-align:center;font-size:14px;line-height:1.3}.tm b{display:block;font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .mid{text-align:center;font-size:17px;font-weight:700}.live::before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 2px 0;border-radius:50%;background:var(--blue)}
 .leg{border-top:1px solid var(--line)}.head+.leg,.game+.leg{border-top:0}.leg>button,.play{display:grid;grid-template-columns:88px minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;padding:16px;text-align:left}
-.pic{position:relative;width:88px;aspect-ratio:1}.pic>div{position:relative;height:100%;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--team,#3a3f48) 78%,#000)}.pic>div img{position:absolute;left:50%;bottom:0;height:112%;max-width:none;transform:translateX(-50%)}.pic>div img.logo{height:66%;bottom:17%}.pic>img{position:absolute;right:-4px;bottom:-2px;width:34%;height:34%;padding:3px;border-radius:50%;background:#000;object-fit:contain}
+.pic{position:relative;width:88px;aspect-ratio:1}.pic>div{position:relative;height:100%;border-radius:50%;overflow:hidden;background:var(--team,#3a3f48)}.pic>div img{position:absolute;left:50%;bottom:0;height:104%;max-width:none;transform:translateX(-50%)}.pic>div img.logo{height:66%;bottom:17%}.pic>img{position:absolute;right:-4px;bottom:-2px;width:34%;height:34%;padding:3px;border-radius:50%;background:#000;object-fit:contain}
 .who{font-size:19px;line-height:1.25;font-weight:700}.who small{color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}.pick{color:#d6d6d6}
 .num{font-size:36px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
 .wide{grid-column:1/-1;margin-top:14px}
@@ -50,7 +52,7 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 :focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){.bar *{transition:none!important}}
 </style></head><body>
-<header><div><h1>My parlays</h1><div class="acts"><button id="add" type="button" aria-expanded="false" aria-controls="f">Add</button><label id="up">Upload photo<input id="photo" type="file" accept="image/*" multiple></label></div></div>
+<header><div><h1>My parlays</h1><div class="acts"><button id="add" type="button" aria-expanded="false" aria-controls="f">Add</button><label id="up">Upload photo<input id="photo" type="file" accept="image/*" multiple></label><button id="info" type="button" aria-label="What does Upload photo do?"><span>i</span></button></div></div>
 <nav role="tablist"><button type="button" role="tab" data-tab="0" aria-selected="true">Active</button><button type="button" role="tab" data-tab="1" aria-selected="false">Settled</button><button type="button" role="tab" data-tab="2" aria-selected="false">Game</button><button type="button" role="tab" data-tab="3" aria-selected="false">Players</button></nav></header>
 <p id="msg" role="status"></p><p id="read" role="status"></p>
 <form id="f" hidden>
@@ -64,6 +66,13 @@ form>button{min-height:50px;border-radius:8px;background:#30343c;font-weight:700
 <button>Add leg</button><button type="button" id="save">Save parlay</button>
 <p>For a team, the line is the spread (0 means just win) and the side is ignored. "Any touchdown" is OVER 0.5.</p></form>
 <main id="list"></main>
+<dialog id="help" aria-labelledby="helpt"><h2 id="helpt">Upload photo</h2>
+<p>Add a parlay from a screenshot instead of typing it in.</p>
+<ol><li>In FanDuel, open your bet so every leg and the game show.</li><li>Take a screenshot.</li><li>Tap Upload photo and pick it. The parlay shows up under Active and tracks itself.</li></ol>
+<p>Long bet? Pick two screenshots. If a leg is unclear, you check the list before it saves.</p>
+<p>Your photo is read on your phone and never uploaded, so your balance and bet ID stay private.</p>
+<p>Works with NBA player bets that say YES or NO. NFL is new, so double-check those.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
 <div id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
 <script>{
 const $ = i => document.getElementById(i), API = 'https://site.web.api.espn.com/apis/site/v2/sports/';   // site.api.espn.com refuses pages opened as a plain file
@@ -207,13 +216,13 @@ function feed() {
   const top = pickGame(), s = G[game]; if (!s) return '';
   const who = new Map(), teams = Object.fromEntries(s.header.competitions[0].competitors.map(c => [c.team.id, c.team]));
   for (const t of s.boxscore?.players || []) for (const k of t.statistics) for (const a of k.athletes) who.set(a.athlete.id, {img: a.athlete.headshot?.href, color: t.team.color, team: t.team.logo});
-  const uniq = [...new Map(legsIn(game).map(l => [label(l), l])).values()].map(l => ({l, id: card(l, s).id, n: 0})).filter(x => x.id), hits = new Map(), done = new Set(), mineIds = new Set(uniq.map(x => x.id));
-  for (const p of s.plays || []) if (!done.has(p.id)) { done.add(p.id); for (const x of uniq) { const m = moved(p, x.id, x.l.who), d = STATS[x.l.lg][x.l.stat][1].reduce((a, k) => a + (m[k.slice(1)] || 0), 0); if (!d) continue; x.n += d;
+  const uniq = [...new Map(legsIn(game).map(l => [label(l), l])).values()].map(l => ({l, id: card(l, s).id, n: 0})).filter(x => x.id), hits = new Map(), mover = new Map(), done = new Set(), mineIds = new Set(uniq.map(x => x.id));
+  for (const p of s.plays || []) if (!done.has(p.id)) { done.add(p.id); for (const x of uniq) { const m = moved(p, x.id, x.l.who), d = STATS[x.l.lg][x.l.stat][1].reduce((a, k) => a + (m[k.slice(1)] || 0), 0); if (!d) continue; x.n += d; if (!mover.has(p.id)) mover.set(p.id, x.id);
     hits.set(p.id, (hits.get(p.id) || '') + `<div class="leg-line ${x.l.side === 'O' ? 'hit' : 'miss'}">${esc(x.l.who)} ${esc(parts(x.l)[1])}: now ${x.n}</div>`) } }
   const all = s.plays || [...(s.drives?.previous || []), ...(s.drives?.current ? [s.drives.current] : [])].flatMap(d => d.plays || []), seen = new Set(), rows = [];
   for (let i = all.length - 1; i >= 0 && rows.length < 60; i--) { const p = all[i], ids = (p.participants || []).map(x => x.athlete?.id), my = ids.filter(x => mineIds.has(x));
     if (!p.text || seen.has(p.id) || mine && s.plays && !my.length) continue; seen.add(p.id);
-    const c = who.get(my[0] ?? ids[0]), t = teams[p.team?.id || p.start?.team?.id];
+    const c = who.get(mover.get(p.id) ?? ids[0]), t = teams[p.team?.id || p.start?.team?.id];
     rows.push(`<div class="play">${c ? face(c) : t ? face({}, t) : '<div></div>'}<div><div class="when"><b>${esc(p.awayScore)}-${esc(p.homeScore)}</b> ${p.period?.number > 4 ? 'OT' : 'Q' + esc(p.period?.number)} ${esc(p.clock?.displayValue || '')}</div><div class="what">${esc(p.text.trim())}</div>${hits.get(p.id) || ''}</div></div>`) }
   return top + board(s) + (s.plays ? `<div class="only"><button type="button" data-mine="0" aria-pressed="${!mine}">Everything</button><button type="button" data-mine="1" aria-pressed="${mine}">My players</button></div>` : '') + (rows.join('') || `<p class="none">${mine && s.plays ? 'None of your players have done anything yet.' : 'Plays show up here once the game starts.'}</p>`);
 }
@@ -342,7 +351,15 @@ $('list').onclick = e => { const sd = e.target.closest('[data-side]'); if (sd) {
 document.querySelector('nav').onclick = e => { const t = e.target.dataset.tab; if (t !== undefined) { tab = +t; draw(); scrollTo(0, 0) } };
 const form = on => { $('f').hidden = !on; $('add').textContent = on ? 'Close' : 'Add'; $('add').setAttribute('aria-expanded', on) };
 $('add').onclick = () => { form($('f').hidden); scrollTo(0, 0) };
-const again = () => pull().then(refresh);
+// phones keep old copies of a page: when a newer one is online, load it (once per version, and never while a parlay is being added)
+async function update() {
+  try { const u = location.href.split('#')[0], v = (await fetch(u, {cache: 'reload'})).headers.get('last-modified');
+    if (v && new Date(v) - new Date(document.lastModified) > 1500 && sessionStorage.tried !== v && $('f').hidden && !draft.length && !$('up').classList.contains('busy')) { sessionStorage.tried = v; location.reload() } } catch {}
+}
+update(); setInterval(update, 300000);
+$('info').onclick = () => $('help').showModal();
+$('help').onclick = e => { if (e.target === $('help')) $('help').close() };   // a tap outside closes it
+const again = () => { update(); return pull().then(refresh) };
 addEventListener('hashchange', again); addEventListener('visibilitychange', () => document.hidden || again());
 loadGames(); pull().then(loop);
 }</script></body></html>
