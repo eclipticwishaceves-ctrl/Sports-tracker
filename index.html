@@ -55,18 +55,25 @@ try { P = JSON.parse(localStorage.parlays) } catch {}
 const store = () => { try { localStorage.parlays = JSON.stringify(P) } catch { $('msg').textContent = 'This browser will not save your parlays after you close the page.' } };
 
 const when = d => new Date(d).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
-// A link can carry parlays after the #, which browsers never send to the server: name/n,game,player,stat,side,line/...~next parlay ("+" is a space, n = NBA, f = NFL)
+// Parlays come from parlays.txt beside this page (public) or after the # in a link (private), written as name/n,game,player,stat,side,line/...~next parlay ("+" is a space, n = NBA, f = NFL)
 function fromLink(h) {
-  return decodeURIComponent(h).replace(/\+/g, ' ').split('~').map(p => { const [name, ...legs] = p.split('/');
+  return h.replace(/\+/g, ' ').split('~').map(p => { const [name, ...legs] = p.split('/');
     return {name, legs: legs.map(x => { const [k, g, who, stat, side, line] = x.split(','), lg = {n: 'basketball/nba', f: 'football/nfl'}[k];
       if (!lg || !/^\d+$/.test(g) || !who || !Object.hasOwn(STATS[lg], stat) || !/^[OU]$/.test(side) || !line || !isFinite(line)) throw Error('bad leg');
       return {lg, g, who, stat, side, line: +line} })} }).filter(p => p.legs.length);
 }
-function addLink() {
-  const h = location.hash.slice(1); if (!h) return;
-  try { if (localStorage.link === h) return } catch {}   // already added, so a reload does not add it twice
-  try { P = [...fromLink(h), ...P] } catch { return setTimeout(() => $('msg').textContent = 'That parlay link is damaged. Ask for it again.', 3000) }
-  store(); try { localStorage.link = h } catch {}
+let seen = [];   // every parlay ever added here, so a reload or a removed one does not come back
+try { seen = JSON.parse(localStorage.seen || 'null') || (localStorage.link || '').split('~') } catch {}
+function add(text) {
+  try {
+    const fresh = decodeURIComponent(text).trim().split('~').filter(x => x && !seen.includes(x)); if (!fresh.length) return;
+    P = [...fromLink(fresh.join('~')), ...P]; seen.push(...fresh);
+  } catch { return setTimeout(() => $('msg').textContent = 'Those parlays could not be read. Ask for them again.', 3000) }
+  store(); try { localStorage.seen = JSON.stringify(seen) } catch {}
+}
+async function pull() {
+  add(location.hash.slice(1));
+  try { const r = await fetch('parlays.txt', {cache: 'no-cache', signal: AbortSignal.timeout(5000)}); if (r.ok) add(await r.text()) } catch {}   // no file when opened from a PC folder
 }
 
 // one leg against one ESPN game summary
@@ -154,6 +161,7 @@ $('f').onsubmit = e => { e.preventDefault(); if (!$('who').value || !$('g').valu
 $('draft').onclick = e => { const i = e.target.dataset.undo; if (i !== undefined) { draft.splice(i, 1); showDraft() } };
 $('save').onclick = () => { if (!draft.length) return; P.unshift({name: draft.length === 1 ? 'Single' : draft.length + '-leg', legs: draft}); draft = []; store(); showDraft(); refresh(); scrollTo(0, 0) };
 $('list').onclick = e => { const i = e.target.dataset.del; if (i !== undefined) { P.splice(i, 1); store(); refresh() } };
-addLink(); addEventListener('hashchange', () => { addLink(); refresh() });
-loadGames(); loop();
+const again = () => pull().then(refresh);
+addEventListener('hashchange', again); addEventListener('visibilitychange', () => document.hidden || again());
+loadGames(); pull().then(loop);
 }</script></body></html>
