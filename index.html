@@ -109,6 +109,9 @@ function grade(l, s) {
 const parts = l => l.who === '@TOTAL' ? ['Game total', `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line}`] : l.who[0] === '@' ? [l.who.slice(1), l.line ? (l.line > 0 ? '+' : '') + l.line : 'to win']
   : [l.who, `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line} ${STATS[l.lg][l.stat][0]}`];
 const label = l => parts(l).join(' ');
+// jersey number from the box score, '' until ESPN lists the player
+const jersey = (l, s) => (s?.boxscore?.players || []).flatMap(t => t.statistics.flatMap(c => c.athletes)).find(a => a.athlete.displayName === l.who)?.athlete.jersey ?? '';
+if (jersey({who: 'A'}, {boxscore: {players: [{statistics: [{athletes: [{athlete: {displayName: 'A', jersey: '0'}}]}]}]}}) !== '0' || jersey({who: 'A'}) !== '') throw Error('jersey self-check failed');
 
 // self-check: over locks early, under loses early, yards never lock early, push, spread, did not play
 { const box = (lab, v, name = '') => ({players: [{statistics: [{name, labels: lab, athletes: [{athlete: {displayName: 'A'}, stats: v}]}]}]});
@@ -132,9 +135,9 @@ async function refresh() {
     return `<section class="${lost ? 'lost' : won ? 'won' : ''}"><div class="top"><h2>${esc(p.name)}</h2><button class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
       <div class="seg">${R.map(r => `<i class="${r.cls}"></i>`).join('')}</div>
       <div class="state ${lost ? 'miss' : won ? 'hit' : 'good'}">${lost ? 'Lost' : won ? 'Winner!' : 'Still alive'}<small>${hit} of ${R.length} legs hit</small></div>` + p.legs.map((l, j) => {
-      const r = R[j], spread = l.who[0] === '@' && l.who !== '@TOTAL', [who, pick] = parts(l), key = l.g + label(l), pop = key in was && r.now !== null && was[key] !== r.now;
+      const r = R[j], spread = l.who[0] === '@' && l.who !== '@TOTAL', [who, pick] = parts(l), no = jersey(l, G[l.lg + '/summary?event=' + l.g]), key = l.g + label(l), pop = key in was && r.now !== null && was[key] !== r.now;
       if (r.now !== null) seen[key] = r.now;
-      return `<div class="leg"><div><div class="who">${esc(who)}</div><div class="pick">${esc(pick)}</div></div>
+      return `<div class="leg"><div><div class="who">${esc(who)}${no === '' ? '' : ` <small>#${esc(no)}</small>`}</div><div class="pick">${esc(pick)}</div></div>
         <div class="num ${r.cls}${pop ? ' pop' : ''}">${r.now === null ? '' : spread ? (r.now > 0 ? '+' : '') + r.now : `${r.now}<span> / ${esc(l.line)}</span>`}</div>
         <div class="wide">${r.now === null || spread ? '' : `<div class="bar ${r.cls}"><i style="width:${Math.max(0, Math.min(100, r.now / Math.max(r.line, .5) * 100))}%"></i></div>`}<div class="${r.cls}">${esc(r.text)}</div><small class="${r.live ? 'on' : ''}">${esc(r.game)}</small></div></div>` }).join('') + '</section>' }).join('') || '<section><h2>No parlays yet</h2>Add one below.</section>';
   Object.assign(was, seen);
