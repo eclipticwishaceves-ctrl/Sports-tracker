@@ -49,13 +49,26 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const STATS = {
   'basketball/nba': {PTS:['points',['|PTS']],REB:['rebounds',['|REB']],AST:['assists',['|AST']],TPM:['threes',['|3PT']],PRA:['points + rebounds + assists',['|PTS','|REB','|AST']],PR:['points + rebounds',['|PTS','|REB']],PA:['points + assists',['|PTS','|AST']],RA:['rebounds + assists',['|REB','|AST']],STL:['steals',['|STL']],BLK:['blocks',['|BLK']]},
   'football/nfl': {PY:['passing yards',['passing|YDS'],1],CMP:['completions',['passing|C/ATT']],PTD:['passing touchdowns',['passing|TD']],INT:['interceptions thrown',['passing|INT']],RY:['rushing yards',['rushing|YDS'],1],CAR:['carries',['rushing|CAR']],REC:['receptions',['receiving|REC']],CY:['receiving yards',['receiving|YDS'],1],RRY:['rushing + receiving yards',['rushing|YDS','receiving|YDS'],1],LNG:['longest reception',['receiving|LONG']],TD:['touchdowns (rush or catch)',['rushing|TD','receiving|TD']]}};
-const START = [];
-let P = START, draft = [], games = {};
+let P = [], draft = [], games = {};
 const was = {};   // last number shown per leg, so a change can pop
 try { P = JSON.parse(localStorage.parlays) } catch {}
 const store = () => { try { localStorage.parlays = JSON.stringify(P) } catch { $('msg').textContent = 'This browser will not save your parlays after you close the page.' } };
 
 const when = d => new Date(d).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+// A link can carry parlays after the #, which browsers never send to the server: name/n,game,player,stat,side,line/...~next parlay ("+" is a space, n = NBA, f = NFL)
+function fromLink(h) {
+  return decodeURIComponent(h).replace(/\+/g, ' ').split('~').map(p => { const [name, ...legs] = p.split('/');
+    return {name, legs: legs.map(x => { const [k, g, who, stat, side, line] = x.split(','), lg = {n: 'basketball/nba', f: 'football/nfl'}[k];
+      if (!lg || !/^\d+$/.test(g) || !who || !Object.hasOwn(STATS[lg], stat) || !/^[OU]$/.test(side) || !line || !isFinite(line)) throw Error('bad leg');
+      return {lg, g, who, stat, side, line: +line} })} }).filter(p => p.legs.length);
+}
+function addLink() {
+  const h = location.hash.slice(1); if (!h) return;
+  try { if (localStorage.link === h) return } catch {}   // already added, so a reload does not add it twice
+  try { P = [...fromLink(h), ...P] } catch { return setTimeout(() => $('msg').textContent = 'That parlay link is damaged. Ask for it again.', 3000) }
+  store(); try { localStorage.link = h } catch {}
+}
+
 // one leg against one ESPN game summary
 function grade(l, s) {
   const c = s.header.competitions[0], st = c.status, state = st.type.state, final = !!st.type.completed;
@@ -99,6 +112,9 @@ const label = l => parts(l).join(' ');
     f('O',49.5,'in'), f('U',49.5,'in'), f('U',49.5,'post'), t('@X',-2.5), t('@Y',2.5), t('@TOTAL',16.5), grade({lg:'basketball/nba',who:'B',stat:'PTS',side:'O',line:1}, S('post', box(['PTS'],['1']))).cls].join();
   if (got !== 'hit,miss,hit,wait,good,bad,good,bad,miss,hit,miss,hit,wait') throw Error('self-check failed: ' + got); }
 
+{ const p = fromLink('2-leg+3x/n,1,A+B+Jr.,PTS,U,9.5/f,2,@X,RY,O,-3.5~B/n,1,C,AST,O,1'), bad = ['a/n,1,A,NOPE,U,1', 'a/n,1x,A,PTS,U,1', 'a/n,1,A,PTS,U,'].filter(h => { try { fromLink(h) } catch { return true } });
+  if (p.length !== 2 || p[0].name !== '2-leg 3x' || p[0].legs[0].who !== 'A B Jr.' || p[0].legs[1].line !== -3.5 || bad.length !== 3) throw Error('link self-check failed'); }
+
 const get = async u => { const r = await fetch(API + u); if (!r.ok) throw Error('ESPN ' + r.status); return r.json() };
 async function refresh() {
   const seen = {}, all = P.flatMap(p => p.legs), ids = [...new Set(all.map(l => l.lg + '/summary?event=' + l.g))], G = {}; let bad = 0;
@@ -138,5 +154,6 @@ $('f').onsubmit = e => { e.preventDefault(); if (!$('who').value || !$('g').valu
 $('draft').onclick = e => { const i = e.target.dataset.undo; if (i !== undefined) { draft.splice(i, 1); showDraft() } };
 $('save').onclick = () => { if (!draft.length) return; P.unshift({name: draft.length === 1 ? 'Single' : draft.length + '-leg', legs: draft}); draft = []; store(); showDraft(); refresh(); scrollTo(0, 0) };
 $('list').onclick = e => { const i = e.target.dataset.del; if (i !== undefined) { P.splice(i, 1); store(); refresh() } };
+addLink(); addEventListener('hashchange', () => { addLink(); refresh() });
 loadGames(); loop();
 }</script></body></html>
