@@ -154,7 +154,8 @@ const parts = l => l.who === '@TOTAL' ? ['Game total', `${l.side === 'O' ? 'OVER
   : [l.who, `${l.side === 'O' ? 'OVER' : 'UNDER'} ${l.line} ${STATS[l.lg][l.stat][0]}`];
 const label = l => parts(l).join(' ');
 // photo, jersey number and team from the box score, {} until ESPN lists the player
-const card = (l, s) => { for (const t of s?.boxscore?.players || []) for (const c of t.statistics) for (const a of c.athletes) if (a.athlete.displayName === l.who) return {a, id: a.athlete.id, no: a.athlete.jersey, img: a.athlete.headshot?.href, color: t.team?.color, team: t.team?.logo}; return {} };
+const bios = {};   // name to photo from the team rosters: ESPN's game page has no players until tip-off
+const card = (l, s) => { for (const t of s?.boxscore?.players || []) for (const c of t.statistics) for (const a of c.athletes) if (a.athlete.displayName === l.who) return {a, id: a.athlete.id, no: a.athlete.jersey, img: a.athlete.headshot?.href, color: t.team?.color, team: t.team?.logo}; return bios[l.lg + l.who] || {} };
 const hex = c => /^[0-9a-f]{6}$/i.test(c || '') ? '#' + c : '#3a3f48';
 const img = (u, cls = '') => u ? `<img src="${esc(u)}" class="${cls}" alt="" onerror="this.remove()">` : '';
 const logo = t => (t.logos?.find(x => x.rel?.includes('dark')) || t.logos?.[0])?.href;
@@ -181,7 +182,7 @@ function more(l, s) {
 if (!bar({line: 5}, {now: 3.5}).includes('width:50%') || !bar({line: 5}, {now: 3.5, pace: 7}).includes('width:95.2') || card({who: 'A'}).no !== undefined || hex('x;y') !== '#3a3f48') throw Error('card self-check failed');
 function board(s) { const c = s.header.competitions[0], t = [...c.competitors].sort((a, b) => (a.homeAway === 'home') - (b.homeAway === 'home')), st = c.status.type;
   const team = x => `<div class="tm${st.completed && x.winner === false ? ' lost' : ''}">${img(logo(x.team))}<div>${st.state === 'pre' ? '' : `<b>${esc(x.score)}</b>`}${esc(x.team.name || x.team.abbreviation)}</div></div>`;
-  return `<div class="game">${team(t[0])}<div class="mid"><span class="${st.state === 'in' ? 'live' : ''}">${esc(st.state === 'pre' ? when(c.date) : (st.shortDetail || '').replace(' - ', ' '))}</span>${st.completed ? `<small>${esc(new Date(c.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}))}</small>` : ''}</div>${team(t[1])}</div>` }
+  return `<div class="game">${team(t[0])}<div class="mid"><span class="${st.state === 'in' ? 'live' : ''}">${esc(st.state === 'pre' ? (new Date(c.date) < new Date() ? 'About to start' : when(c.date)) : (st.shortDetail || '').replace(' - ', ' '))}</span>${st.completed ? `<small>${esc(new Date(c.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}))}</small>` : ''}</div>${team(t[1])}</div>` }
 const face = (c, team) => `<div class="pic" style="--team:${hex(c.color || team?.color)}"><div>${team ? img(logo(team), 'logo') : img(c.img)}</div>${team ? '' : img(c.team)}</div>`;
 
 // self-check: over locks early, under loses early, yards never lock early, push, spread, did not play
@@ -196,7 +197,7 @@ const face = (c, team) => `<div class="pic" style="--team:${hex(c.color || team?
 { const p = fromLink('2-leg+3x/n,1,A+B+Jr.,PTS,U,9.5/f,2,@X,RY,O,-3.5~B/n,1,C,AST,O,1'), bad = ['a/n,1,A,NOPE,U,1', 'a/n,1x,A,PTS,U,1', 'a/n,1,A,PTS,U,'].filter(h => { try { fromLink(h) } catch { return true } });
   if (p.length !== 2 || p[0].name !== '2-leg 3x' || p[0].legs[0].who !== 'A B Jr.' || p[0].legs[1].line !== -3.5 || bad.length !== 3) throw Error('link self-check failed'); }
 
-const get = async u => { const r = await fetch(API + u); if (!r.ok) throw Error('ESPN ' + r.status); return r.json() };
+const get = async u => { const r = await fetch(API + u, {signal: AbortSignal.timeout(8000)}); if (!r.ok) throw Error('ESPN ' + r.status); return r.json() };
 const open = new Set(), ICON = {hit: 'M1 6l4 4 6-8', miss: 'M2 2l8 8M10 2l-8 8'}; let G = {}, tab = 0;   // legs tapped open, latest game data, tab: 0 Active, 1 Settled, 2 Game, 3 Players
 let game = '', mine = 0, side = {};   // game picked in Game and Players, only my players, team picked per game
 // change only what is different, so photos never flicker and bars slide
@@ -212,6 +213,15 @@ async function refresh() {
   const ids = [...new Set(P.flatMap(p => p.legs).map(l => l.lg + '/summary?event=' + l.g))], N = {}; let bad = 0;
   await Promise.all(ids.map(async u => { try { N[u] = await get(u) } catch { bad++; if (G[u]) N[u] = G[u] } }));
   G = N; draw(); $('msg').textContent = bad ? 'Some games did not load. Trying again.' : '';   // only speaks up when something is wrong
+  photos();   // not waited for: a slow photo must never hold up the score
+}
+async function photos() {
+  const need = P.flatMap(p => p.legs).filter(l => l.who[0] !== '@' && G[l.lg + '/summary?event=' + l.g] && !card(l, G[l.lg + '/summary?event=' + l.g]).img);
+  const teams = new Set(need.flatMap(l => G[l.lg + '/summary?event=' + l.g].header.competitions[0].competitors.map(c => `${l.lg}/teams/${c.team.id}/roster`)));
+  let got = 0;
+  await Promise.all([...teams].filter(u => !once[u]).map(async u => { try { const r = await cached(u), lg = u.split('/teams')[0]; got = 1;
+    for (const a of r.athletes.flatMap(x => x.items || [x])) bios[lg + a.displayName] = {no: a.jersey, img: a.headshot?.href, color: r.team?.color, team: r.team?.logo} } catch {} }));
+  if (got) draw();
 }
 const state = s => s.header.competitions[0].status.type.state;
 // the game shown in Game and Players: the one picked, else the first live one
